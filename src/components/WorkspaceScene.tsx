@@ -137,13 +137,13 @@ function getHotspotMeta(
     },
     window: {
       id: 'window',
-      label: theme === 'light' ? 'Nuit' : 'Jour',
+      label: 'Fenêtre',
       screenHeading:
         theme === 'light' ? 'Nuit' : 'Jour',
       screenMessage:
         theme === 'light'
           ? 'Basculer le bureau vers un crépuscule et sa ville illuminée.'
-          : 'Rouvrir la fenêtre pour retrouver la lumière de fin d’après-midi.',
+          : 'Retrouver la lumière de fin d’après-midi.',
       screenActionHint:
         theme === 'light' ? 'Passer en nuit' : 'Revenir au jour',
       shortcutKey: 'T',
@@ -153,8 +153,8 @@ function getHotspotMeta(
       label: lampOn ? 'Lampe allumée' : 'Lampe de bureau',
       screenHeading: lampOn ? 'Éteindre lampe' : 'Allumer lampe',
       screenMessage: lampOn
-        ? 'Un halo éclaire le livre et la tasse. Cliquer pour éteindre.'
-        : 'Allumer la lampe articulée pour éclairer le plan de travail.',
+        ? 'La lampe éclaire le carnet et la tasse. Cliquer pour éteindre.'
+        : 'Allumer la lampe pour éclairer le plan de travail.',
       screenActionHint: lampOn ? 'Éteindre la lampe' : 'Allumer la lampe',
       shortcutKey: 'L',
     },
