@@ -1,0 +1,57 @@
+export type ThemeMode = 'light' | 'dark';
+
+export type ProjectCategory = 'Développement' | 'Analyse' | 'Prototype';
+
+export type BentoSize = 'wide' | 'tall' | 'standard';
+
+export type PreviewVariant =
+  | 'analytics-flow'
+  | 'sql-studio'
+  | 'geo-api'
+  | 'budget-sim'
+  | 'doc-index'
+  | 'design-system';
+
+export interface ProjectItem {
+  slug: string;
+  title: string;
+  category: ProjectCategory;
+  year: string;
+  bentoSize: BentoSize;
+  summary: string;
+  previewVariant: PreviewVariant;
+  accent: 'blue' | 'coral' | 'teal';
+}
+
+export type AppRoute =
+  | { view: 'home' }
+  | { view: 'projects' }
+  | { view: 'project-detail'; slug: string }
+  | { view: 'about' };
+
+export interface TransitionOrigin {
+  x: number;
+  y: number;
+}
+
+export type NavigateFn = (route: AppRoute, origin?: TransitionOrigin) => void;
+
+export type HotspotId =
+  | 'laptop'
+  | 'notepad'
+  | 'binders'
+  | 'openbook'
+  | 'window'
+  | 'plant'
+  | 'mug'
+  | 'lamp'
+  | 'clock';
+
+export interface SceneHotspotMeta {
+  id: HotspotId;
+  label: string;
+  screenHeading: string;
+  screenMessage: string;
+  screenActionHint: string;
+  shortcutKey: string;
+}
