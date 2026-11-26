@@ -23,6 +23,8 @@ interface WorkspaceSceneProps {
 
 const ROOM_NATURAL = { w: 1376, h: 768 };
 const ROOM_RATIO = ROOM_NATURAL.w / ROOM_NATURAL.h;
+const GOLDEN_ASSET = (file: string) =>
+  `${import.meta.env.BASE_URL}assets/golden/${file}`;
 
 const PLANT_NOTES = [
   "Partir d'en bas, finir en haut, peut-être sous les néons",
@@ -904,7 +906,7 @@ export function WorkspaceScene({
           className="pointer-events-none absolute z-[19] will-change-transform"
         >
           <img
-            src="/assets/golden/pencils.png"
+            src={GOLDEN_ASSET('pencils.png')}
             alt=""
             aria-hidden="true"
             draggable={false}
@@ -943,7 +945,7 @@ export function WorkspaceScene({
             )}`}
           >
             <img
-              src="/assets/golden/lamp.png"
+              src={GOLDEN_ASSET('lamp.png')}
               alt=""
               aria-hidden="true"
               draggable={false}
@@ -1007,7 +1009,7 @@ export function WorkspaceScene({
           >
             {/* Isolated illustrated monitor + wireless keyboard + mouse */}
             <img
-              src="/assets/golden/monitor.png"
+              src={GOLDEN_ASSET('monitor.png')}
               alt=""
               aria-hidden="true"
               draggable={false}
@@ -1195,7 +1197,7 @@ export function WorkspaceScene({
               className="h-full w-full"
             >
               <img
-                src="/assets/golden/plant.png"
+                src={GOLDEN_ASSET('plant.png')}
                 alt=""
                 aria-hidden="true"
                 draggable={false}
@@ -1264,7 +1266,7 @@ export function WorkspaceScene({
             )}`}
           >
             <img
-              src="/assets/golden/book.png"
+              src={GOLDEN_ASSET('book.png')}
               alt=""
               aria-hidden="true"
               draggable={false}
@@ -1371,7 +1373,7 @@ export function WorkspaceScene({
               className="h-full w-full"
             >
               <img
-                src="/assets/golden/mug.png"
+                src={GOLDEN_ASSET('mug.png')}
                 alt=""
                 aria-hidden="true"
                 draggable={false}
@@ -1422,7 +1424,7 @@ export function WorkspaceScene({
               className="relative flex w-full items-center justify-center"
             >
               <img
-                src="/assets/golden/smartphone-flat.png"
+                src={GOLDEN_ASSET('smartphone-flat.png')}
                 alt=""
                 aria-hidden="true"
                 draggable={false}
@@ -1464,7 +1466,7 @@ export function WorkspaceScene({
             )}`}
           >
             <motion.img
-              src="/assets/golden/books-stack.png"
+              src={GOLDEN_ASSET('books-stack.png')}
               alt=""
               aria-hidden="true"
               draggable={false}

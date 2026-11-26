@@ -5,7 +5,7 @@ import projectsBackdropUrl from '../assets/images/golden_projects_backdrop_17957
 import type { ThemeMode, TransitionOrigin } from '../types';
 import { soundEngine } from '../utils/sound';
 
-const PLANT_SPRITE = '/assets/golden/plant.png';
+const PLANT_SPRITE = `${import.meta.env.BASE_URL}assets/golden/plant.png`;
 
 interface MonitorShellProps {
   theme: ThemeMode;
