@@ -19,6 +19,8 @@ interface FloatingNavProps {
   currentRoute: AppRoute;
   theme: ThemeMode;
   muted: boolean;
+  currentTrackLabel?: string;
+  musicPlaying?: boolean;
   onNavigate: NavigateFn;
   onOpenContact: () => void;
   onToggleTheme: () => void;
@@ -29,6 +31,8 @@ export function FloatingNav({
   currentRoute,
   theme,
   muted,
+  currentTrackLabel,
+  musicPlaying,
   onNavigate,
   onOpenContact,
   onToggleTheme,
@@ -213,7 +217,7 @@ export function FloatingNav({
                       transition={{ duration: 0.14 }}
                       className="pointer-events-none absolute right-14 whitespace-nowrap rounded-lg border border-[var(--border-soft)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-medium text-[var(--ink-primary)] shadow-md"
                     >
-                      {theme === 'light' ? 'Nuit ambrée' : 'Heure dorée'}
+                      {theme === 'light' ? 'Mode sombre' : 'Mode clair'}
                     </motion.span>
                   )}
                 </AnimatePresence>
@@ -254,7 +258,11 @@ export function FloatingNav({
                       transition={{ duration: 0.14 }}
                       className="pointer-events-none absolute right-14 whitespace-nowrap rounded-lg border border-[var(--border-soft)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-medium text-[var(--ink-primary)] shadow-md"
                     >
-                      {muted ? 'Activer le son' : 'Couper le son'}
+                      {muted
+                        ? 'Activer le son'
+                        : musicPlaying && currentTrackLabel
+                          ? `Couper le son · ${currentTrackLabel}`
+                          : 'Couper le son'}
                     </motion.span>
                   )}
                 </AnimatePresence>
@@ -266,7 +274,11 @@ export function FloatingNav({
                   onMouseLeave={() => setHoveredId(null)}
                   onFocus={() => setHoveredId('sound')}
                   onBlur={() => setHoveredId(null)}
-                  aria-label={muted ? 'Activer les effets sonores' : 'Couper les effets sonores'}
+                  aria-label={
+                    muted
+                      ? 'Activer la musique et les effets sonores'
+                      : 'Couper la musique et les effets sonores'
+                  }
                   aria-pressed={muted}
                   className={`flex h-10 w-10 items-center justify-center rounded-full transition-all duration-150 hover:scale-105 active:scale-95 cursor-pointer ${
                     muted

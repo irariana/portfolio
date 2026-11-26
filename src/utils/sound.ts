@@ -75,6 +75,10 @@ class SoundEngine {
     return buffer;
   }
 
+  private static readonly TONE_GAIN_BOOST = 3.2;
+  private static readonly SQUARE_GAIN_BOOST = 2.4;
+  private static readonly NOISE_GAIN_BOOST = 4.2;
+
   private playTone(
     freqStart: number,
     freqEnd: number,
@@ -85,6 +89,12 @@ class SoundEngine {
   ): void {
     const ctx = this.ensureContext();
     if (!ctx) return;
+
+    const boost =
+      type === 'square'
+        ? SoundEngine.SQUARE_GAIN_BOOST
+        : SoundEngine.TONE_GAIN_BOOST;
+    const boostedPeak = Math.min(0.28, gainPeak * boost);
 
     const now = ctx.currentTime + delaySec;
     const osc = ctx.createOscillator();
@@ -98,7 +108,10 @@ class SoundEngine {
     );
 
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(gainPeak, now + Math.min(0.012, durationSec * 0.3));
+    gain.gain.linearRampToValueAtTime(
+      boostedPeak,
+      now + Math.min(0.012, durationSec * 0.3)
+    );
     gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
 
     osc.connect(gain);
@@ -119,6 +132,8 @@ class SoundEngine {
     const ctx = this.ensureContext();
     if (!ctx) return;
 
+    const boostedPeak = Math.min(0.35, gainPeak * SoundEngine.NOISE_GAIN_BOOST);
+
     const now = ctx.currentTime;
     const source = ctx.createBufferSource();
     source.buffer = this.getNoiseBuffer(ctx);
@@ -134,7 +149,7 @@ class SoundEngine {
 
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(gainPeak, now + durationSec * 0.25);
+    gain.gain.linearRampToValueAtTime(boostedPeak, now + durationSec * 0.25);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
 
     source.connect(filter);

@@ -9,6 +9,7 @@ import { ProjectsView } from './components/ProjectsView';
 import { WorkspaceScene } from './components/WorkspaceScene';
 import { getProjectBySlug } from './data/projects';
 import type { AppRoute, ThemeMode, TransitionOrigin } from './types';
+import { musicPlayer } from './utils/musicPlayer';
 import { soundEngine } from './utils/sound';
 
 function parseRouteFromHash(hash: string): AppRoute {
@@ -96,6 +97,7 @@ export default function App() {
     }
   });
   const [muted, setMuted] = useState<boolean>(() => soundEngine.isMuted());
+  const [musicState, setMusicState] = useState(() => musicPlayer.getState());
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [transitionOrigin, setTransitionOrigin] = useState<TransitionOrigin>(
     () => getViewportCenter()
@@ -190,6 +192,12 @@ export default function App() {
   }, [navigate]);
 
   useEffect(() => {
+    const unsubscribe = musicPlayer.subscribe(setMusicState);
+    musicPlayer.init(soundEngine.isMuted());
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
     return () => {
       if (transitionTimerRef.current) {
         window.clearTimeout(transitionTimerRef.current);
@@ -224,6 +232,15 @@ export default function App() {
   const toggleMute = useCallback(() => {
     const nextMuted = soundEngine.toggleMuted();
     setMuted(nextMuted);
+    musicPlayer.setMuted(nextMuted);
+  }, []);
+
+  const handleTriggerPunishment = useCallback(() => {
+    musicPlayer.triggerPunishment();
+  }, []);
+
+  const handleResumeCalmMusic = useCallback(() => {
+    musicPlayer.resumeCalm(true);
   }, []);
 
   return (
@@ -232,6 +249,8 @@ export default function App() {
         currentRoute={route}
         theme={theme}
         muted={muted}
+        currentTrackLabel={musicState.currentTrack.label}
+        musicPlaying={musicState.isPlaying}
         onNavigate={(next, origin) => navigate(next, origin)}
         onOpenContact={() => setContactOpen(true)}
         onToggleTheme={toggleTheme}
@@ -248,11 +267,15 @@ export default function App() {
         <WorkspaceScene
           theme={theme}
           autoTheme={autoTheme}
+          currentTrack={musicState.currentTrack}
+          isPunishmentMusic={musicState.isPunishment}
           onNavigate={(next, origin) => navigate(next, origin)}
           onOpenCv={() => setCvOpen(true)}
           onOpenContact={() => setContactOpen(true)}
           onToggleTheme={toggleTheme}
           onToggleAutoTheme={toggleAutoTheme}
+          onTriggerPunishment={handleTriggerPunishment}
+          onResumeCalmMusic={handleResumeCalmMusic}
         />
       )}
 

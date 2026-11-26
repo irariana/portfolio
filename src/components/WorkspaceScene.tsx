@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import goldenDeskBaseUrl from '../assets/images/golden_desk_base_1795717398398.jpg';
 import type {
@@ -8,17 +8,30 @@ import type {
   ThemeMode,
   TransitionOrigin,
 } from '../types';
+import type { MusicTrack } from '../utils/musicPlayer';
 import { soundEngine } from '../utils/sound';
 import { FlipClock } from './FlipClock';
 
 interface WorkspaceSceneProps {
   theme: ThemeMode;
   autoTheme: boolean;
+  currentTrack: MusicTrack;
+  isPunishmentMusic: boolean;
   onNavigate: NavigateFn;
   onOpenCv: () => void;
   onOpenContact: () => void;
   onToggleTheme: () => void;
   onToggleAutoTheme: () => void;
+  onTriggerPunishment: () => void;
+  onResumeCalmMusic: () => void;
+}
+
+interface ScreenOverride {
+  id: string;
+  label: string;
+  screenHeading: string;
+  screenMessage: string;
+  screenActionHint: string;
 }
 
 const ROOM_NATURAL = { w: 1376, h: 768 };
@@ -33,9 +46,43 @@ const PLANT_NOTES = [
 ];
 
 const MUG_NOTES = [
-  'Café filtre encore chaud — 68 °C estimés.',
-  'Infusion prête pour relire un tableau de bord.',
-  'Une gorgée et on reprend l’analyse.',
+  'Une gorgée et on reprend le clavier.',
+];
+
+const MUG_CALM_WARNINGS: readonly [
+  { label: string; heading: string; message: string; hint: string },
+  { label: string; heading: string; message: string; hint: string },
+] = [
+  {
+    label: 'Tasse de café · 1/3',
+    heading: 'Doucement avec la tasse',
+    message: 'Tu vas renverser du café sur le clavier.',
+    hint: 'Avertissement 1/3',
+  },
+  {
+    label: 'Dernier avertissement · 2/3',
+    heading: 'Ne touche plus à cette tasse',
+    message: "Je t'aurai prévenu.",
+    hint: 'Avertissement 2/3',
+  },
+];
+
+const MUG_PUNISHMENT_WARNINGS: readonly [
+  { label: string; heading: string; message: string; hint: string },
+  { label: string; heading: string; message: string; hint: string },
+] = [
+  {
+    label: 'Tasse de café · 1/3',
+    heading: 'Tu insistes encore ?',
+    message: 'Le café est déjà partout sur le bureau.',
+    hint: 'Avertissement 1/3',
+  },
+  {
+    label: 'Tasse de café · 2/3',
+    heading: 'Bon, tu regrettes ?',
+    message: 'On va voir si tu es sage.',
+    hint: 'Avertissement 2/3',
+  },
 ];
 
 // Twinkling warm stars clipped cleanly inside the double panoramic window
@@ -210,11 +257,15 @@ function useViewportSize() {
 export function WorkspaceScene({
   theme,
   autoTheme,
+  currentTrack,
+  isPunishmentMusic,
   onNavigate,
   onOpenCv,
   onOpenContact,
   onToggleTheme,
   onToggleAutoTheme,
+  onTriggerPunishment,
+  onResumeCalmMusic,
 }: WorkspaceSceneProps) {
   const isDark = theme === 'dark';
 
@@ -225,9 +276,18 @@ export function WorkspaceScene({
   const [plantNoteIdx, setPlantNoteIdx] = useState(0);
   const [mugClinkKey, setMugClinkKey] = useState(0);
   const [mugNoteIdx, setMugNoteIdx] = useState(0);
+  const [mugTapCount, setMugTapCount] = useState(0);
+  const [mugStrongShake, setMugStrongShake] = useState(false);
+  const [screenOverride, setScreenOverride] = useState<ScreenOverride | null>(
+    null
+  );
+  const [overrideVersion, setOverrideVersion] = useState(0);
   const [clockChimeKey, setClockChimeKey] = useState(0);
   const [parallax, setParallax] = useState({ x: 0, y: 0 });
   const [now, setNow] = useState<Date>(() => new Date());
+
+  const mugResetTimerRef = useRef<number | null>(null);
+  const overrideTimerRef = useRef<number | null>(null);
 
   const viewport = useViewportSize();
 
@@ -307,39 +367,156 @@ export function WorkspaceScene({
   );
 
   const activeMeta = hoveredId ? hotspots[hoveredId] : null;
+  const displayedScreen =
+    screenOverride && (hoveredId === null || hoveredId === 'mug')
+      ? screenOverride
+      : activeMeta;
   const noteVersion =
     plantNoteIdx * 10 +
     mugNoteIdx +
+    overrideVersion * 10000 +
     (lampOn ? 100 : 0) +
     (autoTheme ? 1000 : 0);
 
+  const clearOverrideTimer = useCallback(() => {
+    if (overrideTimerRef.current !== null) {
+      window.clearTimeout(overrideTimerRef.current);
+      overrideTimerRef.current = null;
+    }
+  }, []);
+
+  const resetMugStreak = useCallback(() => {
+    if (mugResetTimerRef.current !== null) {
+      window.clearTimeout(mugResetTimerRef.current);
+      mugResetTimerRef.current = null;
+    }
+    clearOverrideTimer();
+    setMugTapCount(0);
+    setScreenOverride(null);
+  }, [clearOverrideTimer]);
+
+  useEffect(() => {
+    return () => {
+      if (mugResetTimerRef.current !== null) {
+        window.clearTimeout(mugResetTimerRef.current);
+      }
+      if (overrideTimerRef.current !== null) {
+        window.clearTimeout(overrideTimerRef.current);
+      }
+    };
+  }, []);
+
+  const showMonitorOverride = useCallback(
+    (override: ScreenOverride, durationMs: number) => {
+      clearOverrideTimer();
+      setScreenOverride(override);
+      setOverrideVersion((v) => v + 1);
+      overrideTimerRef.current = window.setTimeout(() => {
+        setScreenOverride(null);
+        overrideTimerRef.current = null;
+      }, durationMs);
+    },
+    [clearOverrideTimer]
+  );
+
   const handleToggleLamp = useCallback(() => {
+    resetMugStreak();
     setLampOn((prev) => {
       const next = !prev;
       soundEngine.playLampSwitch(next);
       return next;
     });
-  }, []);
+  }, [resetMugStreak]);
 
   const handleClinkMug = useCallback(() => {
     soundEngine.playMugClink();
     setMugClinkKey((n) => n + 1);
     setMugNoteIdx((idx) => (idx + 1) % MUG_NOTES.length);
     setHoveredId('mug');
-  }, []);
+
+    if (mugResetTimerRef.current !== null) {
+      window.clearTimeout(mugResetTimerRef.current);
+      mugResetTimerRef.current = null;
+    }
+
+    const nextCount = mugTapCount + 1;
+
+    if (nextCount < 3) {
+      setMugStrongShake(false);
+      setMugTapCount(nextCount);
+      const bank = isPunishmentMusic
+        ? MUG_PUNISHMENT_WARNINGS
+        : MUG_CALM_WARNINGS;
+      const warning = bank[nextCount - 1];
+      showMonitorOverride(
+        {
+          id: `mug-warn-${nextCount}`,
+          label: warning.label,
+          screenHeading: warning.heading,
+          screenMessage: warning.message,
+          screenActionHint: warning.hint,
+        },
+        6000
+      );
+
+      mugResetTimerRef.current = window.setTimeout(() => {
+        setMugTapCount(0);
+        mugResetTimerRef.current = null;
+      }, 6000);
+      return;
+    }
+
+    // 3rd consecutive click: trigger punishment or return to calm
+    setMugTapCount(0);
+    setMugStrongShake(true);
+
+    if (!isPunishmentMusic) {
+      onTriggerPunishment();
+      showMonitorOverride(
+        {
+          id: 'mug-punishment',
+          label: 'Punition musicale',
+          screenHeading: "Tu l'auras cherché",
+          screenMessage: '...',
+          screenActionHint: "Vivaldi · L'Hiver",
+        },
+        5200
+      );
+    } else {
+      onResumeCalmMusic();
+      showMonitorOverride(
+        {
+          id: 'mug-calm-return',
+          label: 'Retour au calme',
+          screenHeading: "C'est bon pour cette fois",
+          screenMessage: 'Mais ne recommence pas.',
+          screenActionHint: 'Ambiance calme rétablie',
+        },
+        4500
+      );
+    }
+  }, [
+    isPunishmentMusic,
+    mugTapCount,
+    onResumeCalmMusic,
+    onTriggerPunishment,
+    showMonitorOverride,
+  ]);
 
   const handleShakePlant = useCallback(() => {
+    resetMugStreak();
     soundEngine.playLeafRustle();
     setPlantPulseKey((n) => n + 1);
     setPlantNoteIdx((idx) => (idx + 1) % PLANT_NOTES.length);
     setHoveredId('plant');
-  }, []);
+  }, [resetMugStreak]);
 
   const handleToggleClockSync = useCallback(() => {
+    resetMugStreak();
     setClockChimeKey((n) => n + 1);
     setHoveredId('clock');
     onToggleAutoTheme();
-  }, [onToggleAutoTheme]);
+  }, [onToggleAutoTheme, resetMugStreak]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -356,6 +533,10 @@ export function WorkspaceScene({
 
   const handleHotspotEnter = (id: HotspotId) => {
     setHoveredId(id);
+    if (id !== 'mug' && screenOverride) {
+      clearOverrideTimer();
+      setScreenOverride(null);
+    }
     soundEngine.playHover(id);
   };
 
@@ -715,10 +896,14 @@ export function WorkspaceScene({
             onMouseUp={() => setPressedId(null)}
             onFocus={() => setHoveredId('window')}
             onBlur={() => setHoveredId(null)}
-            onClick={() => onToggleTheme()}
+            onClick={() => {
+              resetMugStreak();
+              onToggleTheme();
+            }}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
+                resetMugStreak();
                 onToggleTheme();
               }
             }}
@@ -999,9 +1184,10 @@ export function WorkspaceScene({
             onMouseUp={() => setPressedId(null)}
             onFocus={() => setHoveredId('laptop')}
             onBlur={() => setHoveredId(null)}
-            onClick={(e) =>
-              onNavigate({ view: 'projects' }, getButtonOrigin(e))
-            }
+            onClick={(e) => {
+              resetMugStreak();
+              onNavigate({ view: 'projects' }, getButtonOrigin(e));
+            }}
             className={`pointer-events-auto relative h-full w-full cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-coral)] ${getLayerMicroClass(
               'laptop',
               true
@@ -1064,9 +1250,9 @@ export function WorkspaceScene({
                 {/* Live responsive screen body: shows hovered object details or portfolio intro */}
                 <div className="flex flex-1 flex-col justify-center overflow-hidden py-[3%]">
                   <AnimatePresence mode="wait">
-                    {activeMeta ? (
+                    {displayedScreen ? (
                       <motion.div
-                        key={`${activeMeta.id}-${noteVersion}`}
+                        key={`${displayedScreen.id}-${noteVersion}`}
                         initial={{ opacity: 0, y: 4 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -3 }}
@@ -1077,16 +1263,16 @@ export function WorkspaceScene({
                           className="font-mono-tech text-[clamp(8px,0.65vw,10.5px)] font-semibold uppercase tracking-[0.12em]"
                           style={{ color: isDark ? '#E89D54' : '#C96843' }}
                         >
-                          {activeMeta.label}
+                          {displayedScreen.label}
                         </span>
                         <span className="font-display mt-[2%] text-[clamp(13px,1.45vw,23px)] font-bold leading-[1.1] tracking-tight">
-                          {activeMeta.screenHeading}
+                          {displayedScreen.screenHeading}
                         </span>
                         <span
                           className="mt-[2.5%] line-clamp-2 text-[clamp(9px,0.78vw,12.5px)] leading-[1.35]"
                           style={{ color: isDark ? '#C8B4A0' : '#614B42' }}
                         >
-                          {activeMeta.screenMessage}
+                          {displayedScreen.screenMessage}
                         </span>
                       </motion.div>
                     ) : (
@@ -1130,9 +1316,9 @@ export function WorkspaceScene({
                   }}
                 >
                   <span className="truncate">
-                    {activeMeta
-                      ? activeMeta.screenActionHint
-                      : '6 projets · bureau vivant'}
+                    {displayedScreen
+                      ? displayedScreen.screenActionHint
+                      : `6 projets · ${currentTrack.label}`}
                   </span>
                   <span
                     className="animate-screen-cursor inline-block h-[9px] w-[5px] shrink-0 rounded-[1px]"
@@ -1258,6 +1444,7 @@ export function WorkspaceScene({
             onFocus={() => setHoveredId('notepad')}
             onBlur={() => setHoveredId(null)}
             onClick={(e) => {
+              resetMugStreak();
               soundEngine.playPaperTurn();
               onNavigate({ view: 'about' }, getButtonOrigin(e));
             }}
@@ -1366,10 +1553,18 @@ export function WorkspaceScene({
               initial={mugClinkKey > 0 ? { y: 0, rotate: 0 } : false}
               animate={
                 mugClinkKey > 0
-                  ? { y: [0, -5, 0], rotate: [0, -3.5, 2.5, 0] }
+                  ? mugStrongShake
+                    ? {
+                        y: [0, -8, 1, -4, 0],
+                        rotate: [0, -7, 6.5, -4.5, 2.5, 0],
+                      }
+                    : { y: [0, -5, 0], rotate: [0, -3.5, 2.5, 0] }
                   : { y: 0, rotate: 0 }
               }
-              transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+              transition={{
+                duration: mugStrongShake ? 0.52 : 0.36,
+                ease: [0.22, 1, 0.36, 1],
+              }}
               className="h-full w-full"
             >
               <img
@@ -1407,6 +1602,7 @@ export function WorkspaceScene({
             onFocus={() => setHoveredId('openbook')}
             onBlur={() => setHoveredId(null)}
             onClick={() => {
+              resetMugStreak();
               soundEngine.playClick();
               onOpenContact();
             }}
@@ -1458,6 +1654,7 @@ export function WorkspaceScene({
             onFocus={() => setHoveredId('binders')}
             onBlur={() => setHoveredId(null)}
             onClick={() => {
+              resetMugStreak();
               soundEngine.playPaperTurn();
               onOpenCv();
             }}
