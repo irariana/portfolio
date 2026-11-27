@@ -5,6 +5,7 @@ export type ProjectCategory = 'Développement' | 'Analyse' | 'Prototype';
 export type BentoSize = 'wide' | 'tall' | 'standard';
 
 export type PreviewVariant =
+  | 'fuel-analytics'
   | 'analytics-flow'
   | 'sql-studio'
   | 'geo-api'
@@ -21,6 +22,9 @@ export interface ProjectItem {
   summary: string;
   previewVariant: PreviewVariant;
   accent: 'blue' | 'coral' | 'teal';
+  liveUrl?: string;
+  coverImage?: string;
+  coverAlt?: string;
 }
 
 export type AppRoute =

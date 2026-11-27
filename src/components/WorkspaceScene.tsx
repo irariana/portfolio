@@ -8,6 +8,7 @@ import type {
   ThemeMode,
   TransitionOrigin,
 } from '../types';
+import { PROJECTS } from '../data/projects';
 import type { MusicTrack } from '../utils/musicPlayer';
 import { soundEngine } from '../utils/sound';
 import { FlipClock } from './FlipClock';
@@ -1318,7 +1319,7 @@ export function WorkspaceScene({
                   <span className="truncate">
                     {displayedScreen
                       ? displayedScreen.screenActionHint
-                      : `6 projets · ${currentTrack.label}`}
+                      : `${PROJECTS.length} ${PROJECTS.length > 1 ? 'projets' : 'projet'} · ${currentTrack.label}`}
                   </span>
                   <span
                     className="animate-screen-cursor inline-block h-[9px] w-[5px] shrink-0 rounded-[1px]"

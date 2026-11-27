@@ -40,6 +40,35 @@ function getBentoClasses(item: ProjectItem, isFiltered: boolean): string {
   }
 }
 
+function ProjectCardVisual({
+  project,
+  hovered,
+}: {
+  project: ProjectItem;
+  hovered: boolean;
+}) {
+  const [imageError, setImageError] = useState(false);
+
+  if (project.coverImage && !imageError) {
+    return (
+      <div className="relative h-full w-full overflow-hidden bg-[#2A1F5D]">
+        <img
+          src={project.coverImage}
+          alt={project.coverAlt ?? project.title}
+          referrerPolicy="no-referrer"
+          draggable={false}
+          onError={() => setImageError(true)}
+          className={`h-full w-full object-cover object-top transition-transform duration-300 ease-out ${
+            hovered ? 'scale-[1.03]' : 'scale-100'
+          }`}
+        />
+      </div>
+    );
+  }
+
+  return <ProjectPreview variant={project.previewVariant} hovered={hovered} />;
+}
+
 export function ProjectsView({
   theme,
   onNavigate,
@@ -50,12 +79,20 @@ export function ProjectsView({
   );
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
 
+  const availableCategories = useMemo(() => {
+    const present = new Set(PROJECTS.map((p) => p.category));
+    return CATEGORIES.filter((cat) => cat === 'Tous' || present.has(cat));
+  }, []);
+
+  const showFilters = availableCategories.length > 2;
+
   const visibleProjects = useMemo(() => {
     if (activeCategory === 'Tous') return PROJECTS;
     return PROJECTS.filter((p) => p.category === activeCategory);
   }, [activeCategory]);
 
   const isFiltered = activeCategory !== 'Tous';
+  const isSingleFeatured = visibleProjects.length === 1 && !isFiltered;
 
   return (
     <MonitorShell
@@ -67,9 +104,9 @@ export function ProjectsView({
     >
       <section
         aria-labelledby="projects-heading"
-        className="flex-1 px-5 py-7 sm:px-8 sm:py-9"
+        className="flex flex-1 flex-col px-5 py-7 sm:px-8 sm:py-9"
       >
-        {/* Screen header + functional category filter tabs */}
+        {/* Screen header + dynamic category filter tabs (shown once multiple disciplines exist) */}
         <div className="flex flex-col gap-5 pb-7 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1
@@ -79,64 +116,59 @@ export function ProjectsView({
               Projets
             </h1>
             <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-[var(--ink-secondary)]">
-              Sélection de projets de test illustrant le format de présentation.
-              Chaque carte ouvre sa propre page dédiée, prête à être personnalisée.
+              {PROJECTS.length === 1
+                ? 'Réalisations ajoutées progressivement. Ouvrez la fiche ci-dessous pour consulter l’étude de cas et tester l’application.'
+                : 'Réalisations en analyse de données et développement. Chaque carte ouvre son étude de cas dédiée.'}
             </p>
           </div>
 
-          <div
-            role="tablist"
-            aria-label="Filtrer par discipline"
-            className="inline-flex w-fit items-center gap-1 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-surface)] p-1"
-          >
-            {CATEGORIES.map((category) => {
-              const active = activeCategory === category;
-              return (
-                <button
-                  key={category}
-                  role="tab"
-                  type="button"
-                  aria-selected={active}
-                  onMouseEnter={() => soundEngine.playHover('ui')}
-                  onClick={() => {
-                    soundEngine.playClick();
-                    setActiveCategory(category);
-                  }}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 ${
-                    active
-                      ? 'bg-[var(--ink-primary)] text-[var(--bg-canvas)]'
-                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
-                  }`}
-                >
-                  {category}
-                </button>
-              );
-            })}
-          </div>
+          {showFilters && (
+            <div
+              role="tablist"
+              aria-label="Filtrer par discipline"
+              className="inline-flex w-fit items-center gap-1 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-surface)] p-1"
+            >
+              {availableCategories.map((category) => {
+                const active = activeCategory === category;
+                return (
+                  <button
+                    key={category}
+                    role="tab"
+                    type="button"
+                    aria-selected={active}
+                    onMouseEnter={() => soundEngine.playHover('ui')}
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setActiveCategory(category);
+                    }}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 ${
+                      active
+                        ? 'bg-[var(--ink-primary)] text-[var(--bg-canvas)]'
+                        : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                    }`}
+                  >
+                    {category}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
-        {/* 3-Column Bento Grid inside the PC Screen */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:auto-rows-[minmax(270px,auto)]">
-          {visibleProjects.map((project, index) => {
+        {/* Featured Editorial Showcase for 1 project, or 3-Column Bento Grid for 2+ projects */}
+        {isSingleFeatured ? (
+          (() => {
+            const project = visibleProjects[0];
             const isHovered = hoveredSlug === project.slug;
-
             return (
               <motion.article
                 key={project.slug}
-                layout
-                initial={{ opacity: 0, y: 16, scale: 0.98 }}
+                initial={{ opacity: 0, y: 14, scale: 0.99 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                whileHover={{ y: -4 }}
-                whileTap={{ scale: 0.99 }}
-                transition={{
-                  duration: 0.24,
-                  delay: index * 0.04,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-                className={`ink-card group relative flex flex-col overflow-hidden rounded-2xl ${getBentoClasses(
-                  project,
-                  isFiltered
-                )}`}
+                whileHover={{ y: -3 }}
+                whileTap={{ scale: 0.995 }}
+                transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                className="ink-card group relative overflow-hidden rounded-2xl"
               >
                 <button
                   type="button"
@@ -157,47 +189,138 @@ export function ProjectsView({
                   onMouseLeave={() => setHoveredSlug(null)}
                   onFocus={() => setHoveredSlug(project.slug)}
                   onBlur={() => setHoveredSlug(null)}
-                  className="flex h-full w-full flex-col text-left cursor-pointer focus-visible:outline-none"
+                  className="grid w-full grid-cols-1 text-left cursor-pointer focus-visible:outline-none lg:grid-cols-12"
                 >
-                  <div className="relative flex-1 overflow-hidden border-b border-[var(--border-soft)] bg-[var(--bg-canvas)]/75">
-                    <ProjectPreview
-                      variant={project.previewVariant}
-                      hovered={isHovered}
-                    />
-
-                    <span
-                      aria-hidden="true"
-                      className={`absolute top-3.5 right-3.5 flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-primary)] transition-all duration-150 ${
-                        isHovered
-                          ? 'border-[var(--border-ink)] bg-[var(--ink-primary)] text-[var(--bg-canvas)] translate-x-0.5 -translate-y-0.5 scale-105'
-                          : ''
-                      }`}
-                    >
-                      <ArrowUpRight className="h-4 w-4" />
-                    </span>
+                  <div className="relative aspect-[16/10] overflow-hidden border-b border-[var(--border-soft)] bg-[var(--bg-canvas)]/80 lg:col-span-7 lg:aspect-auto lg:min-h-[340px] lg:border-r lg:border-b-0">
+                    <ProjectCardVisual project={project} hovered={isHovered} />
                   </div>
 
-                  <div className="flex items-end justify-between gap-4 px-5 py-4">
-                    <div className="min-w-0">
-                      <h2 className="font-display text-lg font-semibold tracking-tight text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-blue)]">
+                  <div className="flex flex-col justify-between gap-6 p-6 sm:p-8 lg:col-span-5">
+                    <div>
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-1.5 font-mono-tech text-xs text-[var(--ink-muted)]">
+                          <span>{project.category}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{project.year}</span>
+                        </div>
+
+                        <span
+                          aria-hidden="true"
+                          className={`flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-soft)] bg-[var(--bg-canvas)] text-[var(--ink-primary)] transition-all duration-150 ${
+                            isHovered
+                              ? 'border-[var(--border-ink)] bg-[var(--ink-primary)] text-[var(--bg-canvas)] translate-x-0.5 -translate-y-0.5 scale-105'
+                              : ''
+                          }`}
+                        >
+                          <ArrowUpRight className="h-4 w-4" />
+                        </span>
+                      </div>
+
+                      <h2 className="mt-4 font-display text-2xl font-bold tracking-tight text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-blue)] sm:text-3xl">
                         {project.title}
                       </h2>
-                      <p className="mt-1 line-clamp-1 text-xs text-[var(--ink-secondary)]">
+
+                      <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
                         {project.summary}
                       </p>
                     </div>
 
-                    <div className="flex shrink-0 items-center gap-1.5 font-mono-tech text-xs text-[var(--ink-muted)] whitespace-nowrap">
-                      <span>{project.category}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{project.year}</span>
+                    <div className="flex items-center justify-between gap-3 border-t border-[var(--border-soft)] pt-4">
+                      <span className="font-mono-tech truncate text-xs text-[var(--ink-muted)]">
+                        {project.liveUrl
+                          ? project.liveUrl.replace(/^https?:\/\//, '')
+                          : project.slug}
+                      </span>
+                      <span className="text-xs font-medium text-[var(--ink-primary)] whitespace-nowrap shrink-0">
+                        Ouvrir l’étude de cas
+                      </span>
                     </div>
                   </div>
                 </button>
               </motion.article>
             );
-          })}
-        </div>
+          })()
+        ) : (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:auto-rows-[minmax(270px,auto)]">
+            {visibleProjects.map((project, index) => {
+              const isHovered = hoveredSlug === project.slug;
+
+              return (
+                <motion.article
+                  key={project.slug}
+                  layout
+                  initial={{ opacity: 0, y: 16, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  whileHover={{ y: -4 }}
+                  whileTap={{ scale: 0.99 }}
+                  transition={{
+                    duration: 0.24,
+                    delay: index * 0.04,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  className={`ink-card group relative flex flex-col overflow-hidden rounded-2xl ${getBentoClasses(
+                    project,
+                    isFiltered
+                  )}`}
+                >
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      onNavigate(
+                        { view: 'project-detail', slug: project.slug },
+                        {
+                          x: e.clientX || rect.left + rect.width / 2,
+                          y: e.clientY || rect.top + rect.height / 2,
+                        }
+                      );
+                    }}
+                    onMouseEnter={() => {
+                      setHoveredSlug(project.slug);
+                      soundEngine.playHover('laptop');
+                    }}
+                    onMouseLeave={() => setHoveredSlug(null)}
+                    onFocus={() => setHoveredSlug(project.slug)}
+                    onBlur={() => setHoveredSlug(null)}
+                    className="flex h-full w-full flex-col text-left cursor-pointer focus-visible:outline-none"
+                  >
+                    <div className="relative flex-1 overflow-hidden border-b border-[var(--border-soft)] bg-[var(--bg-canvas)]/75">
+                      <ProjectCardVisual project={project} hovered={isHovered} />
+
+                      <span
+                        aria-hidden="true"
+                        className={`absolute top-3.5 right-3.5 flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-soft)] bg-[var(--bg-surface)] text-[var(--ink-primary)] transition-all duration-150 ${
+                          isHovered
+                            ? 'border-[var(--border-ink)] bg-[var(--ink-primary)] text-[var(--bg-canvas)] translate-x-0.5 -translate-y-0.5 scale-105'
+                            : ''
+                        }`}
+                      >
+                        <ArrowUpRight className="h-4 w-4" />
+                      </span>
+                    </div>
+
+                    <div className="flex items-end justify-between gap-4 px-5 py-4">
+                      <div className="min-w-0">
+                        <h2 className="font-display text-lg font-semibold tracking-tight text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-blue)]">
+                          {project.title}
+                        </h2>
+                        <p className="mt-1 line-clamp-1 text-xs text-[var(--ink-secondary)]">
+                          {project.summary}
+                        </p>
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-1.5 font-mono-tech text-xs text-[var(--ink-muted)] whitespace-nowrap">
+                        <span>{project.category}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{project.year}</span>
+                      </div>
+                    </div>
+                  </button>
+                </motion.article>
+              );
+            })}
+          </div>
+        )}
       </section>
     </MonitorShell>
   );

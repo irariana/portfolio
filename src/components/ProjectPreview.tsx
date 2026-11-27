@@ -8,6 +8,164 @@ interface ProjectPreviewProps {
 
 export function ProjectPreview({ variant, hovered }: ProjectPreviewProps) {
   switch (variant) {
+    case 'fuel-analytics': {
+      const stations = [
+        { name: 'Station Nord', fuel: 'Gazole', price: '1,66 €/L', delta: '-0,06' },
+        { name: 'Relais Centre', fuel: 'SP95-E10', price: '1,73 €/L', delta: '-0,03' },
+        { name: 'Aire Sud', fuel: 'SP98', price: '1,84 €/L', delta: '+0,04' },
+      ];
+
+      return (
+        <div className="relative flex h-full w-full flex-col justify-between gap-4 p-5 sm:p-6">
+          {/* Header figures */}
+          <div className="flex flex-wrap items-baseline justify-between gap-2 font-mono-tech text-[11px] tabular-nums text-[var(--ink-muted)]">
+            <span>Prix carburants · Courbes & stations</span>
+            <span className="text-[var(--accent-coral)]">Gazole 1,66 €/L</span>
+          </div>
+
+          {/* Comparative fuel price curves + interactive station pins */}
+          <div className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-12 items-center">
+            <div className="sm:col-span-7 flex h-full min-h-[140px] flex-col justify-between">
+              <svg
+                viewBox="0 0 320 132"
+                className="h-full w-full"
+                aria-hidden="true"
+              >
+                {/* Horizontal reference rules */}
+                <line x1="8" y1="24" x2="312" y2="24" stroke="var(--border-soft)" strokeWidth="1" />
+                <line x1="8" y1="60" x2="312" y2="60" stroke="var(--border-soft)" strokeWidth="1" />
+                <line x1="8" y1="96" x2="312" y2="96" stroke="var(--border-soft)" strokeWidth="1" />
+                <line
+                  x1="8"
+                  y1="120"
+                  x2="312"
+                  y2="120"
+                  stroke="var(--border-ink)"
+                  strokeWidth="1.2"
+                  strokeOpacity="0.35"
+                />
+
+                {/* SP98 upper curve */}
+                <motion.path
+                  animate={{
+                    d: hovered
+                      ? 'M12 48 C64 42, 118 32, 172 38 C224 44, 268 26, 308 22'
+                      : 'M12 46 C64 44, 118 38, 172 42 C224 46, 268 34, 308 30',
+                  }}
+                  transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                  fill="none"
+                  stroke="var(--accent-coral)"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                />
+
+                {/* SP95-E10 middle curve */}
+                <motion.path
+                  animate={{
+                    d: hovered
+                      ? 'M12 72 C64 68, 120 58, 174 62 C226 66, 268 50, 308 46'
+                      : 'M12 72 C64 70, 120 64, 174 66 C226 70, 268 58, 308 54',
+                  }}
+                  transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                  fill="none"
+                  stroke="var(--accent-blue)"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                />
+
+                {/* Gazole lower curve */}
+                <motion.path
+                  animate={{
+                    d: hovered
+                      ? 'M12 96 C66 94, 122 86, 176 90 C228 94, 270 76, 308 72'
+                      : 'M12 96 C66 94, 122 90, 176 92 C228 94, 270 84, 308 82',
+                  }}
+                  transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                  fill="none"
+                  stroke="var(--accent-teal)"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                />
+
+                {/* Highlight terminal points */}
+                <motion.circle
+                  cx="308"
+                  animate={{ cy: hovered ? 22 : 30 }}
+                  transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                  r="4"
+                  fill="var(--accent-coral)"
+                />
+                <motion.circle
+                  cx="308"
+                  animate={{ cy: hovered ? 46 : 54 }}
+                  transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                  r="4"
+                  fill="var(--accent-blue)"
+                />
+                <motion.circle
+                  cx="308"
+                  animate={{ cy: hovered ? 72 : 82 }}
+                  transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                  r="4.5"
+                  fill="var(--accent-teal)"
+                />
+              </svg>
+
+              <div className="mt-1 flex items-center gap-4 font-mono-tech text-[10px] text-[var(--ink-muted)]">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-1.5 w-3 rounded-xs bg-[var(--accent-coral)]" />
+                  SP98
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-1.5 w-3 rounded-xs bg-[var(--accent-blue)]" />
+                  E10
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-1.5 w-3 rounded-xs bg-[var(--accent-teal)]" />
+                  Gazole
+                </span>
+              </div>
+            </div>
+
+            {/* Station comparison list */}
+            <div className="sm:col-span-5 flex flex-col justify-center divide-y divide-[var(--border-soft)] border-t border-[var(--border-soft)] pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
+              {stations.map((station, idx) => (
+                <motion.div
+                  key={station.name}
+                  animate={{ x: hovered ? (idx === 0 ? 4 : 1) : 0 }}
+                  transition={{ duration: 0.2, delay: idx * 0.03 }}
+                  className="flex items-baseline justify-between gap-2 py-2 first:pt-0 last:pb-0"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-medium text-[var(--ink-primary)]">
+                      {station.name}
+                    </p>
+                    <p className="font-mono-tech text-[10px] text-[var(--ink-muted)]">
+                      {station.fuel}
+                    </p>
+                  </div>
+                  <div className="shrink-0 text-right font-mono-tech tabular-nums">
+                    <p className="text-xs font-semibold text-[var(--ink-primary)]">
+                      {station.price}
+                    </p>
+                    <p
+                      className={`text-[10px] ${
+                        station.delta.startsWith('-')
+                          ? 'text-[var(--accent-teal)]'
+                          : 'text-[var(--accent-coral)]'
+                      }`}
+                    >
+                      {station.delta} €
+                    </p>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     case 'analytics-flow': {
       const bars = [
         { h: 38, hoverH: 62, color: 'var(--accent-blue)' },
