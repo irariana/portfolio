@@ -29,6 +29,12 @@ const PATH_ITEMS = [
     summary: 'Soutien scolaire et activités pédagogiques auprès d’élèves en difficulté.',
   },
   {
+    period: '2023',
+    title: 'Finaliste · Rallye Mathématiques de Madagascar',
+    place: '19e édition',
+    summary: 'Finaliste en catégorie C (seconde et première).',
+  },
+  {
     period: '2022',
     title: 'Stage d’observation',
     place: 'BNI Madagascar, Agence 67ha Nord',
