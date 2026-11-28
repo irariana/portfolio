@@ -1,8 +1,12 @@
 export type ThemeMode = 'light' | 'dark';
 
-export type ProjectCategory = 'Développement' | 'Analyse' | 'Prototype';
+export type ProjectCategory =
+  | 'Développement'
+  | 'Analyse'
+  | 'Data & BI'
+  | 'Prototype';
 
-export type BentoSize = 'wide' | 'tall' | 'standard';
+export type BentoSize = 'wide' | 'tall' | 'standard' | 'full';
 
 export type PreviewVariant =
   | 'fuel-analytics'
@@ -25,6 +29,8 @@ export interface ProjectItem {
   liveUrl?: string;
   coverImage?: string;
   coverAlt?: string;
+  coverFit?: 'cover' | 'contain';
+  coverBg?: string;
 }
 
 export type AppRoute =

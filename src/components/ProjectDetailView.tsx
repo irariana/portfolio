@@ -71,6 +71,9 @@ export function ProjectDetailView({
         <CustomPage
           project={project}
           onBack={() => onNavigate({ view: 'projects' })}
+          onNavigateProject={(nextSlug, origin) =>
+            onNavigate({ view: 'project-detail', slug: nextSlug }, origin)
+          }
         />
       </MonitorShell>
     );

@@ -579,8 +579,8 @@ export function WorkspaceScene({
 
   /**
    * Warm directional mood grading per object:
-   * - Heure Dorée: luminous peach-lit surfaces with subtle warm depth shadow.
-   * - Nuit Ambrée: objects inside the desk lamp's golden cone glow warmly;
+   * - Mode clair : luminous peach-lit surfaces with subtle warm depth shadow.
+   * - Mode sombre : objects inside the desk lamp's golden cone glow warmly;
    *   objects outside rest in rich roasted espresso twilight.
    */
   const spriteMoodFilter = (
@@ -888,8 +888,8 @@ export function WorkspaceScene({
             tabIndex={0}
             aria-label={
               isDark
-                ? 'Fenêtre crépusculaire — Revenir à l’Heure Dorée'
-                : 'Fenêtre ensoleillée — Passer en Nuit Ambrée'
+                ? 'Fenêtre crépusculaire : revenir en mode clair'
+                : 'Fenêtre ensoleillée : passer en mode sombre'
             }
             onMouseEnter={() => handleHotspotEnter('window')}
             onMouseLeave={handleHotspotLeave}

@@ -20,23 +20,26 @@ interface ProjectsViewProps {
 
 const CATEGORIES: Array<'Tous' | ProjectCategory> = [
   'Tous',
-  'Développement',
   'Analyse',
+  'Data & BI',
+  'Développement',
   'Prototype',
 ];
 
 function getBentoClasses(item: ProjectItem, isFiltered: boolean): string {
   if (isFiltered) {
-    return 'md:col-span-1 min-h-[275px]';
+    return 'md:col-span-1 md:h-[310px]';
   }
   switch (item.bentoSize) {
+    case 'full':
+      return 'md:col-span-3 md:h-full';
     case 'wide':
-      return 'md:col-span-2 min-h-[285px]';
+      return 'md:col-span-2 md:h-full';
     case 'tall':
-      return 'md:col-span-1 md:row-span-2 min-h-[325px]';
+      return 'md:col-span-1 md:row-span-2 md:h-full';
     case 'standard':
     default:
-      return 'md:col-span-1 min-h-[270px]';
+      return 'md:col-span-1 md:h-full';
   }
 }
 
@@ -50,17 +53,23 @@ function ProjectCardVisual({
   const [imageError, setImageError] = useState(false);
 
   if (project.coverImage && !imageError) {
+    const isContain = project.coverFit === 'contain';
     return (
-      <div className="relative h-full w-full overflow-hidden bg-[#2A1F5D]">
+      <div
+        style={{ backgroundColor: project.coverBg ?? '#FFFFFF' }}
+        className={`relative flex h-full w-full items-center justify-center overflow-hidden ${
+          isContain ? 'p-3 sm:p-4' : ''
+        }`}
+      >
         <img
           src={project.coverImage}
           alt={project.coverAlt ?? project.title}
           referrerPolicy="no-referrer"
           draggable={false}
           onError={() => setImageError(true)}
-          className={`h-full w-full object-cover object-top transition-transform duration-300 ease-out ${
-            hovered ? 'scale-[1.03]' : 'scale-100'
-          }`}
+          className={`h-full w-full transition-transform duration-300 ease-out ${
+            isContain ? 'object-contain' : 'object-cover object-top'
+          } ${hovered ? 'scale-[1.03]' : 'scale-100'}`}
         />
       </div>
     );
@@ -93,6 +102,7 @@ export function ProjectsView({
 
   const isFiltered = activeCategory !== 'Tous';
   const isSingleFeatured = visibleProjects.length === 1 && !isFiltered;
+  const isTwoColumnGrid = visibleProjects.length === 2 && !isFiltered;
 
   return (
     <MonitorShell
@@ -241,9 +251,17 @@ export function ProjectsView({
             );
           })()
         ) : (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:auto-rows-[minmax(270px,auto)]">
+          <div
+            className={
+              isTwoColumnGrid
+                ? 'grid grid-cols-1 gap-5 md:grid-cols-2'
+                : 'grid grid-cols-1 gap-4 md:grid-cols-3 md:auto-rows-[320px]'
+            }
+          >
             {visibleProjects.map((project, index) => {
               const isHovered = hoveredSlug === project.slug;
+              const isFullHorizontal =
+                !isTwoColumnGrid && !isFiltered && project.bentoSize === 'full';
 
               return (
                 <motion.article
@@ -258,10 +276,11 @@ export function ProjectsView({
                     delay: index * 0.04,
                     ease: [0.16, 1, 0.3, 1],
                   }}
-                  className={`ink-card group relative flex flex-col overflow-hidden rounded-2xl ${getBentoClasses(
-                    project,
-                    isFiltered
-                  )}`}
+                  className={`ink-card group relative flex flex-col overflow-hidden rounded-2xl ${
+                    isTwoColumnGrid
+                      ? 'min-h-[340px]'
+                      : getBentoClasses(project, isFiltered)
+                  }`}
                 >
                   <button
                     type="button"
@@ -282,9 +301,19 @@ export function ProjectsView({
                     onMouseLeave={() => setHoveredSlug(null)}
                     onFocus={() => setHoveredSlug(project.slug)}
                     onBlur={() => setHoveredSlug(null)}
-                    className="flex h-full w-full flex-col text-left cursor-pointer focus-visible:outline-none"
+                    className={`flex h-full w-full text-left cursor-pointer focus-visible:outline-none ${
+                      isFullHorizontal ? 'flex-col md:flex-row' : 'flex-col'
+                    }`}
                   >
-                    <div className="relative flex-1 overflow-hidden border-b border-[var(--border-soft)] bg-[var(--bg-canvas)]/75">
+                    <div
+                      className={`relative overflow-hidden bg-[var(--bg-canvas)]/75 ${
+                        isFullHorizontal
+                          ? 'aspect-[16/10] w-full border-b border-[var(--border-soft)] md:aspect-auto md:h-full md:w-[58%] md:shrink-0 md:border-r md:border-b-0'
+                          : isTwoColumnGrid
+                            ? 'aspect-[16/10] w-full border-b border-[var(--border-soft)]'
+                            : 'aspect-[16/10] w-full border-b border-[var(--border-soft)] md:aspect-auto md:min-h-0 md:flex-1'
+                      }`}
+                    >
                       <ProjectCardVisual project={project} hovered={isHovered} />
 
                       <span
@@ -299,21 +328,47 @@ export function ProjectsView({
                       </span>
                     </div>
 
-                    <div className="flex items-end justify-between gap-4 px-5 py-4">
-                      <div className="min-w-0">
-                        <h2 className="font-display text-lg font-semibold tracking-tight text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-blue)]">
-                          {project.title}
-                        </h2>
-                        <p className="mt-1 line-clamp-1 text-xs text-[var(--ink-secondary)]">
+                    <div
+                      className={`flex flex-col justify-between gap-2 px-5 py-4 ${
+                        isFullHorizontal
+                          ? 'flex-1 p-5 sm:p-7'
+                          : 'shrink-0'
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-baseline justify-between gap-3">
+                          <h2
+                            className={`font-display font-semibold tracking-tight text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-blue)] ${
+                              isFullHorizontal ? 'text-xl sm:text-2xl' : 'text-lg'
+                            }`}
+                          >
+                            {project.title}
+                          </h2>
+                          <div className="flex shrink-0 items-center gap-1.5 font-mono-tech text-xs text-[var(--ink-muted)] whitespace-nowrap">
+                            <span>{project.category}</span>
+                            <span aria-hidden="true">·</span>
+                            <span>{project.year}</span>
+                          </div>
+                        </div>
+                        <p
+                          className={`mt-2 text-xs leading-relaxed text-[var(--ink-secondary)] ${
+                            isFullHorizontal ? 'line-clamp-4 sm:text-sm' : 'line-clamp-2'
+                          }`}
+                        >
                           {project.summary}
                         </p>
                       </div>
 
-                      <div className="flex shrink-0 items-center gap-1.5 font-mono-tech text-xs text-[var(--ink-muted)] whitespace-nowrap">
-                        <span>{project.category}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{project.year}</span>
-                      </div>
+                      {isFullHorizontal && (
+                        <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--border-soft)] pt-3.5">
+                          <span className="font-mono-tech truncate text-xs text-[var(--ink-muted)]">
+                            Microsoft Fabric · PySpark · Power BI
+                          </span>
+                          <span className="text-xs font-medium text-[var(--ink-primary)] whitespace-nowrap shrink-0">
+                            Ouvrir l’étude de cas
+                          </span>
+                        </div>
+                      )}
                     </div>
                   </button>
                 </motion.article>

@@ -3,7 +3,7 @@
 
 @layer base {
   :root {
-    /* Heure Dorée (Light Mode) — Warm sunlit paper, terracotta & espresso */
+    /* Mode clair : warm sunlit paper, terracotta & espresso */
     --bg-canvas: #FDF6EC;
     --bg-surface: #FFFBF5;
     --bg-subtle: #F4E4D0;
@@ -23,7 +23,7 @@
   }
 
   .dark {
-    /* Nuit Ambrée (Dark Mode) — Deep roasted espresso, walnut & warm amber glow */
+    /* Mode sombre : deep roasted espresso, walnut & warm amber glow */
     --bg-canvas: #181210;
     --bg-surface: #231B17;
     --bg-subtle: #2F241F;

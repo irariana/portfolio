@@ -189,7 +189,7 @@ export function MonitorShell({
                   onClick={onToggleTheme}
                   onMouseEnter={() => soundEngine.playHover('window')}
                   aria-label={
-                    isDark ? 'Passer en Heure Dorée' : 'Passer en Nuit Ambrée'
+                    isDark ? 'Passer en mode clair' : 'Passer en mode sombre'
                   }
                   className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--ink-primary)] cursor-pointer whitespace-nowrap"
                 >
@@ -199,7 +199,7 @@ export function MonitorShell({
                     <Moon className="h-3.5 w-3.5 text-[var(--accent-blue)]" />
                   )}
                   <span className="hidden md:inline">
-                    {isDark ? 'Heure dorée' : 'Nuit ambrée'}
+                    {isDark ? 'Mode clair' : 'Mode sombre'}
                   </span>
                 </button>
                 <span className="font-mono-tech text-xs text-[var(--ink-muted)]">
