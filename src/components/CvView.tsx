@@ -1,0 +1,241 @@
+import { useState } from 'react';
+import { ArrowLeft, Download } from 'lucide-react';
+import { CV_DATA } from '../data/cvData';
+import type { NavigateFn } from '../types';
+import { downloadCvPdf } from '../utils/generateCvPdf';
+import { soundEngine } from '../utils/sound';
+
+interface CvViewProps {
+  onNavigate: NavigateFn;
+}
+
+export function CvView({ onNavigate }: CvViewProps) {
+  const [downloading, setDownloading] = useState(false);
+
+  const handleDownloadPdf = async () => {
+    if (downloading) return;
+    soundEngine.playClick();
+    setDownloading(true);
+    try {
+      await downloadCvPdf(CV_DATA);
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  return (
+    <div className="cv-page-shell min-h-screen w-full bg-[var(--bg-canvas)] px-3 py-6 sm:px-6 sm:py-8 print:min-h-0 print:bg-white print:p-0">
+      {/* Minimal non-printable action toolbar */}
+      <div className="mx-auto mb-5 flex w-full max-w-[210mm] flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-soft)] bg-[var(--bg-surface)] px-4 py-3 shadow-sm print:hidden">
+        <button
+          type="button"
+          onMouseEnter={() => soundEngine.playHover('ui')}
+          onClick={(e) => {
+            soundEngine.playClick();
+            onNavigate({ view: 'home' }, { x: e.clientX, y: e.clientY });
+          }}
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)] cursor-pointer whitespace-nowrap"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Retour au bureau
+        </button>
+
+        <button
+          type="button"
+          disabled={downloading}
+          onMouseEnter={() => soundEngine.playHover('ui')}
+          onClick={handleDownloadPdf}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--ink-primary)] px-3.5 py-1.5 text-xs font-medium text-[var(--bg-canvas)] transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 cursor-pointer whitespace-nowrap"
+        >
+          <Download className="h-3.5 w-3.5" />
+          {downloading ? 'Téléchargement...' : 'Télécharger en PDF'}
+        </button>
+      </div>
+
+      {/* Pure White A4 Single-Column ATS Resume Sheet */}
+      <div className="mx-auto w-full max-w-[210mm] overflow-x-auto print:m-0 print:max-w-none print:overflow-visible">
+        <article
+          aria-label="CV A4 d'Irariana Rakotovao"
+          className="cv-a4-sheet mx-auto bg-white text-[#111827] shadow-[0_18px_48px_-18px_rgba(0,0,0,0.28)] ring-1 ring-black/8 print:shadow-none print:ring-0"
+        >
+          {/* 1. HEADER */}
+          <header className="flex items-start gap-[5.5mm]">
+            <div className="shrink-0 pt-[0.5mm]">
+              <img
+                src={CV_DATA.photoUrl}
+                alt={`Photo de ${CV_DATA.fullName}`}
+                referrerPolicy="no-referrer"
+                className="h-[24mm] w-[24mm] rounded-full object-cover object-top"
+              />
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <h1 className="m-0 text-[16.5pt] font-bold leading-[1.12] tracking-[-0.015em] text-[#111827]">
+                {CV_DATA.fullName}
+              </h1>
+
+              <p className="mt-[1.1mm] text-[9pt] font-semibold leading-[1.3] text-[#0B6FA4]">
+                {CV_DATA.headline}
+                <span className="font-medium text-[#0B6FA4]">
+                  {' '}
+                  • {CV_DATA.domains.join(' • ')}
+                </span>
+              </p>
+
+              {/* Single-line clickable contact bar (ATS plain text, no icon replacements) */}
+              <p className="mt-[1.2mm] text-[8.1pt] leading-[1.35] text-[#1F2937]">
+                <a
+                  href={CV_DATA.phoneHref}
+                  className="text-[#1F2937] no-underline hover:underline"
+                >
+                  {CV_DATA.phone}
+                </a>
+                <span className="mx-[1.4mm] text-[#9CA3AF]">|</span>
+                <a
+                  href={`mailto:${CV_DATA.email}`}
+                  className="text-[#0B6FA4] underline decoration-[#0B6FA4]/45 underline-offset-2"
+                >
+                  {CV_DATA.email}
+                </a>
+                <span className="mx-[1.4mm] text-[#9CA3AF]">|</span>
+                <a
+                  href={CV_DATA.portfolioHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#0B6FA4] underline decoration-[#0B6FA4]/45 underline-offset-2"
+                >
+                  {CV_DATA.portfolioLabel}
+                </a>
+                <span className="mx-[1.4mm] text-[#9CA3AF]">|</span>
+                <a
+                  href={CV_DATA.linkedinHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#0B6FA4] underline decoration-[#0B6FA4]/45 underline-offset-2"
+                >
+                  {CV_DATA.linkedinLabel}
+                </a>
+                <span className="mx-[1.4mm] text-[#9CA3AF]">|</span>
+                <a
+                  href={CV_DATA.githubHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#0B6FA4] underline decoration-[#0B6FA4]/45 underline-offset-2"
+                >
+                  {CV_DATA.githubLabel}
+                </a>
+              </p>
+
+              <p className="mt-[1.8mm] text-[8.45pt] leading-[1.36] text-[#1F2937]">
+                {CV_DATA.summary}
+              </p>
+            </div>
+          </header>
+
+          {/* 2. COMPÉTENCES */}
+          <section className="cv-section mt-[3.8mm]">
+            <h2 className="cv-section-title">COMPÉTENCES</h2>
+            <ul className="mt-[1.5mm] list-disc space-y-[0.95mm] pl-[4.2mm] text-[8.35pt] leading-[1.33] text-[#1F2937] marker:text-[#111827]">
+              {CV_DATA.skills.map((group) => (
+                <li key={group.label}>
+                  <strong className="font-semibold text-[#111827]">
+                    {group.label} :
+                  </strong>{' '}
+                  {group.items}
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {/* 3. PROJETS */}
+          <section className="cv-section mt-[3.6mm]">
+            <h2 className="cv-section-title">PROJETS</h2>
+            <div className="mt-[1.7mm] space-y-[2.4mm]">
+              {CV_DATA.projects.map((project) => (
+                <div key={project.title} className="cv-entry">
+                  <h3 className="m-0 text-[8.55pt] font-bold leading-[1.28] tracking-[0.01em] text-[#111827]">
+                    {project.title}{' '}
+                    <span className="font-normal text-[#4B5563]">
+                      ({project.year})
+                    </span>
+                  </h3>
+                  <p className="mt-[0.45mm] pl-[2.5mm] text-[8.3pt] leading-[1.33] text-[#1F2937]">
+                    {project.description}
+                  </p>
+                  <p className="mt-[0.35mm] pl-[2.5mm] text-[8.1pt] italic leading-[1.3] text-[#374151]">
+                    Outils : {project.tools}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* 4. FORMATION */}
+          <section className="cv-section mt-[3.6mm]">
+            <h2 className="cv-section-title">FORMATION</h2>
+            <div className="mt-[1.7mm] space-y-[2mm]">
+              {CV_DATA.education.map((edu) => (
+                <div key={edu.degree} className="cv-entry">
+                  <p className="m-0 text-[8.55pt] leading-[1.3] text-[#1F2937]">
+                    <strong className="font-bold text-[#111827]">
+                      {edu.degree}
+                    </strong>{' '}
+                    <span className="text-[#6B7280]">|</span> {edu.institution}{' '}
+                    <span className="text-[#6B7280]">|</span>{' '}
+                    <span className="italic">{edu.location}</span> ({edu.period})
+                  </p>
+                  <p className="mt-[0.35mm] pl-[2.5mm] text-[8.25pt] leading-[1.33] text-[#374151]">
+                    {edu.details}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* 5. EXPÉRIENCES */}
+          <section className="cv-section mt-[3.6mm]">
+            <h2 className="cv-section-title">EXPÉRIENCES</h2>
+            <div className="mt-[1.7mm] space-y-[2mm]">
+              {CV_DATA.experiences.map((exp) => (
+                <div key={exp.role} className="cv-entry">
+                  <p className="m-0 text-[8.55pt] leading-[1.3] text-[#1F2937]">
+                    <strong className="font-bold text-[#111827]">
+                      {exp.role}
+                    </strong>{' '}
+                    <span className="text-[#6B7280]">|</span> {exp.organization}{' '}
+                    <span className="text-[#6B7280]">|</span>{' '}
+                    <span className="italic">{exp.location}</span> ({exp.period})
+                  </p>
+                  <p className="mt-[0.35mm] pl-[2.5mm] text-[8.25pt] leading-[1.33] text-[#374151]">
+                    {exp.details}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* 6. DISTINCTIONS & CENTRES D'INTÉRÊT */}
+          <section className="cv-section mt-[3.6mm]">
+            <h2 className="cv-section-title">
+              DISTINCTIONS &amp; CENTRES D’INTÉRÊT
+            </h2>
+            <ul className="mt-[1.5mm] list-disc space-y-[0.95mm] pl-[4.2mm] text-[8.3pt] leading-[1.33] text-[#1F2937] marker:text-[#111827]">
+              <li>
+                <strong className="font-semibold text-[#111827]">
+                  Distinctions :
+                </strong>{' '}
+                {CV_DATA.distinctions}
+              </li>
+              <li>
+                <strong className="font-semibold text-[#111827]">
+                  Centres d’intérêt :
+                </strong>{' '}
+                {CV_DATA.interests}
+              </li>
+            </ul>
+          </section>
+        </article>
+      </div>
+    </div>
+  );
+}

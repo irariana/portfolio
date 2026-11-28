@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  FileText,
   FolderKanban,
   Home,
   Mail,
@@ -107,6 +108,16 @@ export function FloatingNav({
       },
     },
     {
+      id: 'cv',
+      label: 'CV',
+      icon: FileText,
+      active: currentRoute.view === 'cv',
+      onClick: (e: React.MouseEvent<HTMLButtonElement>) => {
+        setOpen(false);
+        onNavigate({ view: 'cv' }, getClickOrigin(e));
+      },
+    },
+    {
       id: 'contact',
       label: 'Contact',
       icon: Mail,
@@ -122,7 +133,7 @@ export function FloatingNav({
   return (
     <div
       ref={navRef}
-      className="fixed top-5 right-5 z-50 flex flex-col items-end"
+      className="fixed top-5 right-5 z-50 flex flex-col items-end print:hidden"
     >
       <motion.nav
         aria-label="Navigation principale"

@@ -152,7 +152,7 @@ function getHotspotMeta(
       label: 'Moniteur',
       screenHeading: 'Projets',
       screenMessage:
-        'Explorer mes réalisations, archives et de prototypes.',
+        'Explorer mes réalisations, archives et prototypes.',
       screenActionHint: 'Ouvrir les projets',
       shortcutKey: '1',
     },
@@ -161,16 +161,16 @@ function getHotspotMeta(
       label: 'Carnet',
       screenHeading: 'À propos',
       screenMessage:
-        'Découvrir mes compétences et mes passions',
+        'Découvrir ma vision et mes passions',
       screenActionHint: 'Ouvrir le carnet',
       shortcutKey: '2',
     },
     binders: {
       id: 'binders',
       label: 'Livres',
-      screenHeading: 'CV & Liens',
+      screenHeading: 'CV',
       screenMessage:
-        'Consulter mon parcours et accéder à GitHub et LinkedIn.',
+        'Consulter mon parcours',
       screenActionHint: 'Ouvrir le livre',
       shortcutKey: '3',
     },
@@ -179,7 +179,7 @@ function getHotspotMeta(
       label: 'Smartphone',
       screenHeading: 'Contact',
       screenMessage:
-        'Copier mon adresse e-mail ou m’envoyer un message directement.',
+        'Copier mon adresse e-mail et accéder à GitHub et LinkedIn.',
       screenActionHint: 'Prendre contact',
       shortcutKey: '4',
     },

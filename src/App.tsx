@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AboutView } from './components/AboutView';
 import { ContactModal } from './components/ContactModal';
-import { CvDrawer } from './components/CvDrawer';
+import { CvView } from './components/CvView';
 import { FloatingNav } from './components/FloatingNav';
 import { PageTransition } from './components/PageTransition';
 import { ProjectDetailView } from './components/ProjectDetailView';
@@ -26,6 +26,9 @@ function parseRouteFromHash(hash: string): AppRoute {
   if (segments[0] === 'a-propos') {
     return { view: 'about' };
   }
+  if (segments[0] === 'cv') {
+    return { view: 'cv' };
+  }
   return { view: 'home' };
 }
 
@@ -39,6 +42,8 @@ function routeToHash(route: AppRoute): string {
       return `#/projets/${encodeURIComponent(route.slug)}`;
     case 'about':
       return '#/a-propos';
+    case 'cv':
+      return '#/cv';
   }
 }
 
@@ -52,6 +57,8 @@ function getTransitionLabel(route: AppRoute): string {
       return getProjectBySlug(route.slug)?.title ?? 'Projet';
     case 'about':
       return 'À propos';
+    case 'cv':
+      return 'CV';
   }
 }
 
@@ -103,7 +110,6 @@ export default function App() {
     () => getViewportCenter()
   );
   const [transitionLabel, setTransitionLabel] = useState<string | undefined>();
-  const [cvOpen, setCvOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
 
   const transitionTimerRef = useRef<number | null>(null);
@@ -270,7 +276,7 @@ export default function App() {
           currentTrack={musicState.currentTrack}
           isPunishmentMusic={musicState.isPunishment}
           onNavigate={(next, origin) => navigate(next, origin)}
-          onOpenCv={() => setCvOpen(true)}
+          onOpenCv={() => navigate({ view: 'cv' })}
           onOpenContact={() => setContactOpen(true)}
           onToggleTheme={toggleTheme}
           onToggleAutoTheme={toggleAutoTheme}
@@ -300,16 +306,14 @@ export default function App() {
         <AboutView
           theme={theme}
           onNavigate={(next, origin) => navigate(next, origin)}
-          onOpenCv={() => setCvOpen(true)}
+          onOpenCv={() => navigate({ view: 'cv' })}
           onOpenContact={() => setContactOpen(true)}
         />
       )}
 
-      <CvDrawer
-        open={cvOpen}
-        onClose={() => setCvOpen(false)}
-        onOpenContact={() => setContactOpen(true)}
-      />
+      {route.view === 'cv' && (
+        <CvView onNavigate={(next, origin) => navigate(next, origin)} />
+      )}
 
       <ContactModal
         open={contactOpen}

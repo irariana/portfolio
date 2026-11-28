@@ -37,7 +37,8 @@ export type AppRoute =
   | { view: 'home' }
   | { view: 'projects' }
   | { view: 'project-detail'; slug: string }
-  | { view: 'about' };
+  | { view: 'about' }
+  | { view: 'cv' };
 
 export interface TransitionOrigin {
   x: number;
