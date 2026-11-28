@@ -4,6 +4,7 @@ import { ArrowLeft, FileText, FolderKanban, Mail } from 'lucide-react';
 import aboutBackdropUrl from '../assets/images/golden_about_backdrop_1795717409643.jpg';
 import type { NavigateFn, ThemeMode } from '../types';
 import { soundEngine } from '../utils/sound';
+import { StackLogoRow, type StackBadgeItem } from './StackIcons';
 
 interface AboutViewProps {
   theme: ThemeMode;
@@ -12,18 +13,64 @@ interface AboutViewProps {
   onOpenContact: () => void;
 }
 
-const STACK_COLUMNS = [
+const ABOUT_SECTIONS = [
   {
-    title: 'Développement',
-    items: ['TypeScript', 'React', 'Node.js', 'HTML / CSS', 'API REST'],
+    title: 'Ce que j’aime construire',
+    body: 'Ce qui m’anime avant tout, c’est de mettre mes compétences au service de projets concrets qui répondent à un vrai besoin, tout en y glissant ma touche de créativité. Mon profil est d’abord orienté développement et code, mais je prends tout autant de plaisir à mener des analyses de données avec une vraie rigueur scientifique, de l’exploration brute jusqu’à la restitution.',
   },
   {
-    title: 'Analyse & Données',
-    items: ['SQL', 'Python', 'Modélisation', 'Visualisation', 'Audit de flux'],
+    title: 'Ma façon de travailler',
+    body: 'Je reste curieux face aux nouvelles technologies et j’aime tester de nouvelles approches plutôt que de m’enfermer dans une seule méthode. Les sujets inconnus et les défis techniques ne me font pas reculer : m’adapter vite, comprendre précisément comment les choses fonctionnent et élargir mes compétences font partie de ce que je préfère.',
   },
   {
-    title: 'Méthodes & Outils',
-    items: ['Git', 'Tests unitaires', 'Architecture', 'Documentation', 'Linux'],
+    title: 'En dehors du code',
+    body: 'Quand je ferme l’éditeur, on me retrouve le plus souvent autour du football, de la musique ou des jeux vidéo. Ce sont trois univers qui me passionnent au quotidien, et j’aimerais à terme pouvoir appliquer mes compétences techniques sur des missions liées à l’un de ces domaines.',
+  },
+];
+
+const STACK_CATEGORIES: {
+  title: string;
+  items: StackBadgeItem[];
+}[] = [
+  {
+    title: 'Langages de programmation',
+    items: [
+      { icon: 'python', label: 'Python' },
+      { icon: 'r', label: 'R' },
+      { icon: 'sql', label: 'SQL' },
+      { icon: 'typescript', label: 'TypeScript' },
+      { icon: 'htmlcss', label: 'HTML / CSS' },
+      { icon: 'dax', label: 'DAX' },
+    ],
+  },
+  {
+    title: 'Frameworks & Bibliothèques',
+    items: [
+      { icon: 'react', label: 'React' },
+      { icon: 'nodejs', label: 'Node.js' },
+      { icon: 'pandas', label: 'Pandas' },
+      { icon: 'pyspark', label: 'PySpark' },
+      { icon: 'streamlit', label: 'Streamlit' },
+    ],
+  },
+  {
+    title: 'Data, BI & Bases de données',
+    items: [
+      { icon: 'fabric', label: 'Microsoft Fabric' },
+      { icon: 'powerbi', label: 'Power BI' },
+      { icon: 'sqlite', label: 'SQLite' },
+      { icon: 'dbbrowser', label: 'DB Browser' },
+      { icon: 'rmarkdown', label: 'R Markdown' },
+    ],
+  },
+  {
+    title: 'Outils & Environnement',
+    items: [
+      { icon: 'git', label: 'Git' },
+      { icon: 'github', label: 'GitHub' },
+      { icon: 'aistudio', label: 'Google AI Studio' },
+      { icon: 'api', label: 'API REST' },
+    ],
   },
 ];
 
@@ -194,73 +241,85 @@ export function AboutView({
           <header className="mt-6 border-b border-[var(--border-soft)] pb-6">
             <h1
               id="about-heading"
-              className="font-display text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-4xl"
+              className="font-display text-3xl font-bold tracking-tight text-balance text-[var(--ink-primary)] sm:text-4xl"
             >
-              Développeur · Analyste
+              À propos
             </h1>
             <p className="mt-2 font-mono-tech text-xs text-[var(--ink-muted)]">
-              Conception logicielle · Analyse de données · Interfaces sobres
+              Irariana Rakotovao · Développement, Data &amp; BI
             </p>
           </header>
 
-          {/* Editorial paragraphs */}
-          <div className="mt-7 space-y-5 text-[15px] leading-[1.74] text-[var(--ink-secondary)] sm:text-base">
-            {[
-              {
-                lead: true,
-                text: 'Je conçois des applications web et des outils d’analyse pensés pour rendre des systèmes complexes lisibles, fiables et agréables à utiliser au quotidien.',
-              },
-              {
-                lead: false,
-                text: 'Mon travail se situe à la frontière entre l’ingénierie logicielle et l’analyse : comprendre le besoin métier en profondeur, structurer des modèles de données cohérents, puis traduire cette logique en interfaces épurées où chaque détail a une raison d’être.',
-              },
-              {
-                lead: false,
-                text: 'J’accorde une attention particulière à la maintenabilité du code, à la clarté typographique et à la rapidité d’exécution — sans surcouches superflues ni effets gratuits.',
-              },
-              {
-                lead: false,
-                text: 'En dehors des projets techniques, je m’intéresse à la visualisation d’information, à l’ergonomie des outils de travail et au dessin d’illustration.',
-              },
-            ].map((para, i) => (
-              <motion.p
-                key={i}
+          {/* Warm direct greeting + structured editorial sections */}
+          <div className="mt-7 space-y-6 text-[15px] leading-[1.74] text-[var(--ink-secondary)] sm:text-base">
+            <motion.p
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.24, delay: 0.04, ease: [0.16, 1, 0.3, 1] }}
+              className="text-[var(--ink-primary)]"
+            >
+              Bonjour, moi c’est Irariana.
+              <br />
+              Bienvenue sur mon portfolio, l’espace où je rassemble mes{' '}
+              <button
+                type="button"
+                onMouseEnter={() => soundEngine.playHover('ui')}
+                onClick={(e) => {
+                  soundEngine.playClick();
+                  onNavigate(
+                    { view: 'projects' },
+                    { x: e.clientX, y: e.clientY }
+                  );
+                }}
+                className="font-medium text-[var(--accent-coral)] underline decoration-[var(--accent-coral)]/50 underline-offset-4 transition-colors hover:decoration-[var(--accent-coral)] cursor-pointer"
+              >
+                projets
+              </button>{' '}
+              et les outils que je développe en code et en data.
+            </motion.p>
+
+            {ABOUT_SECTIONS.map((section, i) => (
+              <motion.section
+                key={section.title}
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{
                   duration: 0.24,
-                  delay: 0.06 + i * 0.04,
+                  delay: 0.08 + i * 0.04,
                   ease: [0.16, 1, 0.3, 1],
                 }}
-                className={para.lead ? 'text-[var(--ink-primary)]' : undefined}
               >
-                {para.text}
-              </motion.p>
+                <h2 className="font-display text-lg font-bold tracking-tight text-[var(--ink-primary)]">
+                  {section.title}
+                </h2>
+                <p className="mt-2">{section.body}</p>
+              </motion.section>
             ))}
           </div>
 
-          {/* Technical stack columns */}
+          {/* Categorized tech stack with inline SVG logos */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.26, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
             className="mt-10 border-t border-[var(--border-soft)] pt-7"
           >
-            <h2 className="font-display text-lg font-semibold tracking-tight text-[var(--ink-primary)]">
-              Compétences &amp; Stack technique
+            <h2 className="font-display text-lg font-bold tracking-tight text-[var(--ink-primary)]">
+              Stack technique
             </h2>
 
-            <div className="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-3">
-              {STACK_COLUMNS.map((group) => (
-                <div key={group.title}>
-                  <h3 className="text-xs font-semibold text-[var(--ink-primary)]">
-                    {group.title}
+            <div className="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2">
+              {STACK_CATEGORIES.map((category) => (
+                <div key={category.title}>
+                  <h3 className="font-mono-tech text-xs font-medium text-[var(--ink-muted)]">
+                    {category.title}
                   </h3>
-                  <ul className="mt-2.5 space-y-1.5 font-mono-tech text-xs text-[var(--ink-secondary)]">
-                    {group.items.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
+                  <StackLogoRow
+                    items={category.items}
+                    ariaLabel={category.title}
+                    className="mt-2.5 flex flex-wrap items-center gap-2"
+                    itemClassName="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-soft)] bg-[var(--bg-canvas)] px-2.5 py-1 text-xs font-medium text-[var(--ink-primary)]"
+                  />
                 </div>
               ))}
             </div>

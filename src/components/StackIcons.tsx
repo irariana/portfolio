@@ -16,7 +16,15 @@ export type StackIconId =
   | 'powerbi'
   | 'dax'
   | 'binance'
-  | 'pyspark';
+  | 'pyspark'
+  | 'sql'
+  | 'typescript'
+  | 'htmlcss'
+  | 'react'
+  | 'nodejs'
+  | 'git'
+  | 'linux'
+  | 'api';
 
 export interface StackBadgeItem {
   icon: StackIconId;
@@ -271,20 +279,205 @@ function IconSvg({
           />
         </svg>
       );
+
+    case 'sql':
+      return (
+        <svg {...baseProps}>
+          <ellipse
+            cx="12"
+            cy="6.5"
+            rx="6.8"
+            ry="2.5"
+            fill="#2563EB"
+            fillOpacity="0.16"
+            stroke="#2563EB"
+            strokeWidth="1.7"
+          />
+          <path
+            d="M5.2 6.5v11c0 1.4 3 2.5 6.8 2.5s6.8-1.1 6.8-2.5v-11"
+            stroke="#2563EB"
+            strokeWidth="1.7"
+          />
+          <path
+            d="M5.2 12c0 1.4 3 2.5 6.8 2.5s6.8-1.1 6.8-2.5"
+            stroke="#2563EB"
+            strokeWidth="1.5"
+          />
+        </svg>
+      );
+
+    case 'typescript':
+      return (
+        <svg {...baseProps}>
+          <rect x="3" y="3" width="18" height="18" rx="2.6" fill="#3178C6" />
+          <path
+            d="M7.2 11.4h5.2v1.4h-1.8v5.2H9v-5.2H7.2v-1.4Zm6.3 5.2c.6.4 1.3.6 2 .6.9 0 1.3-.3 1.3-.8s-.4-.7-1.4-1c-1.4-.4-2.2-1-2.2-2.1 0-1.3 1-2.1 2.7-2.1.8 0 1.5.2 2.1.5l-.5 1.3c-.5-.3-1-.4-1.6-.4-.7 0-1.1.3-1.1.7s.4.6 1.4.9c1.5.4 2.2 1.1 2.2 2.2 0 1.3-1 2.2-2.9 2.2-.9 0-1.8-.2-2.4-.6l.4-1.4Z"
+            fill="#FFFFFF"
+          />
+        </svg>
+      );
+
+    case 'htmlcss':
+      return (
+        <svg {...baseProps}>
+          <path
+            d="M8.8 7.2 4 12l4.8 4.8"
+            stroke="#E34F26"
+            strokeWidth="2.1"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M15.2 7.2 20 12l-4.8 4.8"
+            stroke="#264DE4"
+            strokeWidth="2.1"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="m13.3 5.8-2.6 12.4"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            opacity="0.7"
+          />
+        </svg>
+      );
+
+    case 'react':
+      return (
+        <svg {...baseProps}>
+          <circle cx="12" cy="12" r="2" fill="#087EA4" />
+          <ellipse
+            cx="12"
+            cy="12"
+            rx="8.6"
+            ry="3.4"
+            stroke="#087EA4"
+            strokeWidth="1.5"
+          />
+          <ellipse
+            cx="12"
+            cy="12"
+            rx="8.6"
+            ry="3.4"
+            transform="rotate(60 12 12)"
+            stroke="#087EA4"
+            strokeWidth="1.5"
+          />
+          <ellipse
+            cx="12"
+            cy="12"
+            rx="8.6"
+            ry="3.4"
+            transform="rotate(120 12 12)"
+            stroke="#087EA4"
+            strokeWidth="1.5"
+          />
+        </svg>
+      );
+
+    case 'nodejs':
+      return (
+        <svg {...baseProps}>
+          <path
+            d="M12 2.8 19.8 7.3v9.4L12 21.2l-7.8-4.5V7.3L12 2.8Z"
+            fill="#339933"
+            fillOpacity="0.16"
+            stroke="#339933"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M9.4 15.2V8.8l5.2 6.4V8.8"
+            stroke="#339933"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+
+    case 'git':
+      return (
+        <svg {...baseProps}>
+          <rect
+            x="5.3"
+            y="5.3"
+            width="13.4"
+            height="13.4"
+            rx="2.2"
+            transform="rotate(45 12 12)"
+            fill="#F05032"
+          />
+          <circle cx="10.4" cy="9.4" r="1.35" fill="#FFFFFF" />
+          <circle cx="10.4" cy="15.2" r="1.35" fill="#FFFFFF" />
+          <circle cx="14.6" cy="12.2" r="1.35" fill="#FFFFFF" />
+          <path
+            d="M10.4 10.6v3.4m1-3.8 2.3 1.4"
+            stroke="#FFFFFF"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+
+    case 'linux':
+      return (
+        <svg {...baseProps}>
+          <rect
+            x="3.2"
+            y="4.4"
+            width="17.6"
+            height="15.2"
+            rx="2.4"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            fill="currentColor"
+            fillOpacity="0.08"
+          />
+          <path
+            d="m7.2 9.4 3 2.6-3 2.6M12.2 14.8h4.4"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+
+    case 'api':
+      return (
+        <svg {...baseProps}>
+          <circle cx="6.2" cy="12" r="2.2" stroke="currentColor" strokeWidth="1.7" />
+          <circle cx="17.8" cy="6.8" r="2.2" stroke="#C96843" strokeWidth="1.7" />
+          <circle cx="17.8" cy="17.2" r="2.2" stroke="#2AA08B" strokeWidth="1.7" />
+          <path
+            d="m8.2 11.1 7.6-3.4m-7.6 5.2 7.6 3.4"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
   }
 }
 
-export function StackLogoRow({ items }: { items: StackBadgeItem[] }) {
+export function StackLogoRow({
+  items,
+  ariaLabel = 'Stack technique du projet',
+  className = 'mt-4 flex flex-wrap items-center gap-2',
+  itemClassName = 'inline-flex items-center gap-1.5 rounded-md border border-[var(--border-soft)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)]',
+}: {
+  items: StackBadgeItem[];
+  ariaLabel?: string;
+  className?: string;
+  itemClassName?: string;
+}) {
   return (
-    <ul
-      aria-label="Stack technique du projet"
-      className="mt-4 flex flex-wrap items-center gap-2"
-    >
+    <ul aria-label={ariaLabel} className={className}>
       {items.map((item) => (
-        <li
-          key={`${item.icon}-${item.label}`}
-          className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-soft)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-medium text-[var(--ink-secondary)]"
-        >
+        <li key={`${item.icon}-${item.label}`} className={itemClassName}>
           <IconSvg id={item.icon} className="h-4 w-4 shrink-0" />
           <span className="whitespace-nowrap">{item.label}</span>
         </li>

@@ -1292,7 +1292,7 @@ export function WorkspaceScene({
                           Portfolio interactif
                         </span>
                         <span className="font-display mt-[2%] text-[clamp(14px,1.55vw,25px)] font-bold leading-[1.08] tracking-tight">
-                          Développeur · Analyste
+                          Développeur Data
                         </span>
                         <span
                           className="mt-[2.5%] line-clamp-2 text-[clamp(9px,0.78vw,12.5px)] leading-[1.35]"
