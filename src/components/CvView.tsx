@@ -152,9 +152,31 @@ export function CvView({ onNavigate }: CvViewProps) {
             <h2 className="cv-section-title">PROJETS</h2>
             <div className="mt-[1.7mm] space-y-[2.4mm]">
               {CV_DATA.projects.map((project) => (
-                <div key={project.title} className="cv-entry">
+                <div key={project.slug} className="cv-entry">
                   <h3 className="m-0 text-[8.55pt] font-bold leading-[1.28] tracking-[0.01em] text-[#111827]">
-                    {project.title}{' '}
+                    <a
+                      href={project.url}
+                      onClick={(e) => {
+                        if (
+                          e.metaKey ||
+                          e.ctrlKey ||
+                          e.shiftKey ||
+                          e.altKey ||
+                          e.button !== 0
+                        ) {
+                          return;
+                        }
+                        e.preventDefault();
+                        soundEngine.playClick();
+                        onNavigate(
+                          { view: 'project-detail', slug: project.slug },
+                          { x: e.clientX, y: e.clientY }
+                        );
+                      }}
+                      className="text-[#111827] underline decoration-[#CBD5E1] underline-offset-[2.5px] transition-colors hover:text-[#0B6FA4] hover:decoration-[#0B6FA4]"
+                    >
+                      {project.title}
+                    </a>{' '}
                     <span className="font-normal text-[#4B5563]">
                       ({project.year})
                     </span>

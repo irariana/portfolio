@@ -13,7 +13,7 @@ export interface AnalyseCarburantData extends StructuredCaseStudy {
 
 export const ANALYSE_CARBURANT_STUDY: AnalyseCarburantData = {
   metaTag: 'Projet universitaire',
-  year: '2025',
+  year: '2026',
   hook: 'Portage en `Python` et `Streamlit` d’un tableau de bord initialement conçu sous `Power BI` pour comparer les prix des carburants en France, cartographier les stations et repérer les meilleurs tarifs.',
   stack: [
     { icon: 'python', label: 'Python' },

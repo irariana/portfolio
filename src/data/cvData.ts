@@ -4,6 +4,8 @@ export interface CvSkillGroup {
 }
 
 export interface CvProjectEntry {
+  slug: string;
+  url: string;
   title: string;
   year: string;
   description: string;
@@ -52,7 +54,8 @@ export interface CvData {
 export const CV_DATA: CvData = {
   fullName: 'Irariana RAKOTOVAO',
   photoUrl: `${import.meta.env.BASE_URL}assets/aistudio/PDP_CV_d5b1f08c.png`,
-  headline: 'Développeur Data & BI · Recherche de stage',
+  headline:
+    'Développeur Data & BI · Recherche de stage (10 à 12 semaines dès avril 2027)',
   domains: [
     'Data Engineering',
     'Business Intelligence',
@@ -74,7 +77,7 @@ export const CV_DATA: CvData = {
     {
       label: 'Programmation & Data Engineering',
       items:
-        'Python (Pandas, PySpark, requests, Streamlit), SQL, R (R Markdown), TypeScript, HTML/CSS, API REST, pipelines ETL',
+        'Python (Pandas, PySpark, requests, Streamlit), SQL, R (R Markdown), TypeScript, React, Node.js, HTML/CSS, API REST, pipelines ETL',
     },
     {
       label: 'BI, Modélisation & Bases de données',
@@ -84,7 +87,7 @@ export const CV_DATA: CvData = {
     {
       label: 'Statistiques, Analyse & Outils',
       items:
-        'Tests statistiques, régressions linéaires, contrôle de variables confondantes, audit qualité des données, React, Node.js, Git/GitHub',
+        'Tests statistiques, régressions linéaires, contrôle de variables confondantes, audit qualité des données, Git/GitHub',
     },
     {
       label: 'Langues',
@@ -94,28 +97,36 @@ export const CV_DATA: CvData = {
   ],
   projects: [
     {
-      title: 'ANALYSE CRYPTO EN TEMPS RÉEL · PIPELINE MÉDAILLON & BI',
+      slug: 'analyse-crypto-temps-reel',
+      url: 'https://irariana.github.io/portfolio/#/projets/analyse-crypto-temps-reel',
+      title: 'ANALYSE CRYPTO EN TEMPS RÉEL | PIPELINE MÉDAILLON & BI',
       year: '2026',
       description:
         'Automatisation de la collecte continue des cotations BTC, ETH et SOL via l’API REST Binance afin de remplacer les exports manuels. Structuration d’un pipeline Médaillon sous Microsoft Fabric (Lakehouse, Dataflow Gen2, Data Warehouse) connecté à un tableau de bord Power BI en direct avec mesures DAX.',
       tools: 'Python (requests), API REST Binance, Microsoft Fabric, Power BI, DAX',
     },
     {
-      title: 'DÉMOGRAPHIE & POPULATION EN FRANCE · CHAÎNE DÉCISIONNELLE',
+      slug: 'demographie-population-france',
+      url: 'https://irariana.github.io/portfolio/#/projets/demographie-population-france',
+      title: 'DÉMOGRAPHIE & POPULATION EN FRANCE | CHAÎNE DÉCISIONNELLE',
       year: '2026',
       description:
         "Audit qualité et nettoyage de 193 928 lignes issues de 3 fichiers CSV bruts (correction d'anomalies, doublons et encodages) par pipeline ETL PySpark. Modélisation en étoile sous Fabric Data Warehouse (table de faits, dimensions) alimentant un rapport Power BI de 4 vues sur 48 ans (1975-2023).",
       tools: 'Microsoft Fabric, PySpark, Power BI, DAX, modélisation en étoile',
     },
     {
+      slug: 'analyse-carburant',
+      url: 'https://irariana.github.io/portfolio/#/projets/analyse-carburant',
       title: 'ANALYSE DU MARCHÉ DES CARBURANTS EN FRANCE',
-      year: '2025',
+      year: '2026',
       description:
         'Portage d’un tableau de bord Power BI vers une application web Python autonome sur les données ouvertes de prix à la pompe (6 carburants). Traitement Pandas avec isolation des prix aberrants, filtres géographiques, Top 5 local et cartographie interactive déployée sur Streamlit Cloud.',
       tools: 'Python, Pandas, Streamlit, Streamlit Community Cloud',
     },
     {
-      title: 'ÉTUDE STATISTIQUE MÉTÉO & STREAMING EN FRANCE',
+      slug: 'meteo-streaming',
+      url: 'https://irariana.github.io/portfolio/#/projets/meteo-streaming',
+      title: 'ÉTUDE STATISTIQUE | MÉTÉO & STREAMING EN FRANCE',
       year: '2025',
       description:
         "Évaluation quantitative sur 105 semaines (2022-2023) de l’effet de la météo sur les recherches Netflix en croisant Open-Meteo et Google Trends. Formulation d'hypothèses, tests de corrélation (Spearman, Pearson) et régressions linéaires, publiés en HTML et PDF.",

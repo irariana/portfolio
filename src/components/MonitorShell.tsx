@@ -5,8 +5,6 @@ import projectsBackdropUrl from '../assets/images/golden_projects_backdrop_17957
 import type { ThemeMode, TransitionOrigin } from '../types';
 import { soundEngine } from '../utils/sound';
 
-const PLANT_SPRITE = `${import.meta.env.BASE_URL}assets/golden/plant.png`;
-
 interface MonitorShellProps {
   theme: ThemeMode;
   breadcrumb: string;
@@ -27,8 +25,6 @@ export function MonitorShell({
   children,
 }: MonitorShellProps) {
   const [parallax, setParallax] = useState({ x: 0, y: 0 });
-  const [plantHover, setPlantHover] = useState(false);
-  const [plantPulse, setPlantPulse] = useState(0);
   const [clock, setClock] = useState('');
 
   useEffect(() => {
@@ -98,47 +94,6 @@ export function MonitorShell({
           />
         </div>
       </div>
-
-      {/* Interactive peripheral decor: terracotta plant peeking from bottom-left */}
-      <motion.button
-        key={plantPulse}
-        type="button"
-        aria-label="Feuillage du bureau"
-        onMouseEnter={() => {
-          setPlantHover(true);
-          soundEngine.playHover('plant');
-        }}
-        onMouseLeave={() => setPlantHover(false)}
-        onClick={() => {
-          setPlantPulse((n) => n + 1);
-          soundEngine.playLeafRustle();
-        }}
-        animate={
-          plantPulse > 0 && plantHover
-            ? { rotate: [0, -5, 3.8, -2, 0], scale: 1.04 }
-            : {
-                rotate: plantHover ? -3.5 : 0,
-                scale: plantHover ? 1.03 : 1,
-                x: parallax.x * 1.4,
-                y: parallax.y * 1.4,
-              }
-        }
-        transition={{ type: 'spring', stiffness: 260, damping: 16 }}
-        style={{ transformOrigin: '30% 90%' }}
-        className="fixed -bottom-12 -left-10 z-20 hidden h-52 w-40 cursor-pointer lg:block focus-visible:outline-none"
-      >
-        <img
-          src={PLANT_SPRITE}
-          alt=""
-          referrerPolicy="no-referrer"
-          draggable={false}
-          className={`h-full w-full object-contain transition-[filter] duration-500 ${
-            isDark
-              ? 'brightness-[0.52] contrast-[1.08] saturate-[0.85] sepia-[0.12]'
-              : 'brightness-100'
-          }`}
-        />
-      </motion.button>
 
       {/* Matte taupe/espresso desktop monitor bezel matching the desk monitor */}
       <div className="relative z-10 mx-auto flex min-h-screen w-full flex-col justify-center px-3 py-6 sm:px-6 sm:py-8 lg:px-10">

@@ -5,7 +5,7 @@ export const PROJECTS: ProjectItem[] = [
     slug: 'analyse-carburant',
     title: 'Analyse Carburant',
     category: 'Analyse',
-    year: '2025',
+    year: '2026',
     bentoSize: 'wide',
     summary:
       'Application interactive pour suivre les prix des carburants, explorer les stations sur carte et repérer les meilleurs tarifs locaux.',
