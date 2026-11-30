@@ -173,38 +173,3 @@ export const CV_DATA: CvData = {
     'Football, musique, jeux vidéo et suivi des nouvelles technologies (intérêt particulier pour les projets data dans le sport et les médias).',
 };
 
-export type CvVariantId = 'data-engineering' | 'data-bi';
-
-export interface CvVariantConfig {
-  label: string;
-  filename: string;
-  data: CvData;
-}
-
-const CV_DATA_ENGINEERING: CvData = {
-  ...CV_DATA,
-  headline:
-    'Data Engineer Junior · Recherche de stage (10 à 12 semaines dès avril 2027)',
-  domains: [
-    'Pipelines ETL',
-    'Microsoft Fabric',
-    'Python & PySpark',
-    'Modélisation SQL',
-  ],
-  summary:
-    'Étudiant en 2e année de BUT Sciences des Données à l’IUT de Sophia Antipolis, orienté ingénierie des données, automatisation ETL et architecture décisionnelle. Conception de pipelines Médaillon et PySpark sous Microsoft Fabric, collecte API REST en Python et structuration en schéma en étoile. Recherche un stage pour contribuer à des pipelines data concrets.',
-};
-
-export const CV_VARIANTS: Record<CvVariantId, CvVariantConfig> = {
-  'data-engineering': {
-    label: 'Data Engineering',
-    filename: 'CV_Irariana_RAKOTOVAO_Data_Engineering.pdf',
-    data: CV_DATA_ENGINEERING,
-  },
-  'data-bi': {
-    label: 'Data & BI',
-    filename: 'CV_Irariana_RAKOTOVAO_Data_BI.pdf',
-    data: CV_DATA,
-  },
-};
-

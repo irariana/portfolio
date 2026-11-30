@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowLeft, Download } from 'lucide-react';
-import { CV_VARIANTS, type CvVariantId } from '../data/cvData';
+import { CV_DATA } from '../data/cvData';
 import type { NavigateFn } from '../types';
 import { downloadCvPdf } from '../utils/generateCvPdf';
 import { soundEngine } from '../utils/sound';
@@ -9,21 +9,17 @@ interface CvViewProps {
   onNavigate: NavigateFn;
 }
 
-const VARIANT_ORDER: CvVariantId[] = ['data-engineering', 'data-bi'];
-
 export function CvView({ onNavigate }: CvViewProps) {
-  const [variant, setVariant] = useState<CvVariantId>('data-engineering');
   const [downloading, setDownloading] = useState(false);
 
-  const activeVariant = CV_VARIANTS[variant];
-  const cvData = activeVariant.data;
+  const cvData = CV_DATA;
 
   const handleDownloadPdf = async () => {
     if (downloading) return;
     soundEngine.playClick();
     setDownloading(true);
     try {
-      await downloadCvPdf(cvData, activeVariant.filename);
+      await downloadCvPdf(cvData, 'CV_Irariana_RAKOTOVAO.pdf');
     } finally {
       setDownloading(false);
     }
@@ -46,56 +42,22 @@ export function CvView({ onNavigate }: CvViewProps) {
           Retour au bureau
         </button>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div
-            role="tablist"
-            aria-label="Version du CV"
-            className="inline-flex items-center rounded-lg border border-[var(--border-soft)] bg-[var(--bg-canvas)] p-0.5"
-          >
-            {VARIANT_ORDER.map((id) => {
-              const selected = id === variant;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  onMouseEnter={() => soundEngine.playHover('ui')}
-                  onClick={() => {
-                    if (id !== variant) {
-                      soundEngine.playClick();
-                      setVariant(id);
-                    }
-                  }}
-                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                    selected
-                      ? 'bg-[var(--ink-primary)] text-[var(--bg-canvas)]'
-                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
-                  }`}
-                >
-                  {CV_VARIANTS[id].label}
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            type="button"
-            disabled={downloading}
-            onMouseEnter={() => soundEngine.playHover('ui')}
-            onClick={handleDownloadPdf}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--ink-primary)] px-3.5 py-1.5 text-xs font-medium text-[var(--bg-canvas)] transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 cursor-pointer whitespace-nowrap"
-          >
-            <Download className="h-3.5 w-3.5" />
-            {downloading ? 'Téléchargement...' : 'Télécharger en PDF'}
-          </button>
-        </div>
+        <button
+          type="button"
+          disabled={downloading}
+          onMouseEnter={() => soundEngine.playHover('ui')}
+          onClick={handleDownloadPdf}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--ink-primary)] px-3.5 py-1.5 text-xs font-medium text-[var(--bg-canvas)] transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 cursor-pointer whitespace-nowrap"
+        >
+          <Download className="h-3.5 w-3.5" />
+          {downloading ? 'Téléchargement...' : 'Télécharger en PDF'}
+        </button>
       </div>
 
       {/* Pure White A4 Single-Column ATS Resume Sheet */}
       <div className="mx-auto w-full max-w-[210mm] overflow-x-auto print:m-0 print:max-w-none print:overflow-visible">
         <article
-          aria-label={`CV A4 ${activeVariant.label} d'Irariana Rakotovao`}
+          aria-label="CV A4 d'Irariana Rakotovao"
           className="cv-a4-sheet mx-auto bg-white text-[#111827] shadow-[0_18px_48px_-18px_rgba(0,0,0,0.28)] ring-1 ring-black/8 print:shadow-none print:ring-0"
         >
           {/* 1. HEADER */}
