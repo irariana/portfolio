@@ -24,7 +24,9 @@ export type StackIconId =
   | 'nodejs'
   | 'git'
   | 'linux'
-  | 'api';
+  | 'api'
+  | 'scikitlearn'
+  | 'javascript';
 
 export interface StackBadgeItem {
   icon: StackIconId;
@@ -457,6 +459,38 @@ function IconSvg({
             stroke="currentColor"
             strokeWidth="1.6"
             strokeLinecap="round"
+          />
+        </svg>
+      );
+
+    case 'scikitlearn':
+      return (
+        <svg {...baseProps}>
+          <circle
+            cx="10.2"
+            cy="12.6"
+            r="6.2"
+            fill="#F7931E"
+            fillOpacity="0.88"
+          />
+          <circle
+            cx="16.4"
+            cy="9.2"
+            r="4.1"
+            fill="#3499CD"
+            fillOpacity="0.92"
+          />
+          <circle cx="13.8" cy="11.2" r="1.4" fill="#FFFFFF" />
+        </svg>
+      );
+
+    case 'javascript':
+      return (
+        <svg {...baseProps}>
+          <rect x="3" y="3" width="18" height="18" rx="2.6" fill="#F7DF1E" />
+          <path
+            d="M10.4 16.9c0 1.4-.8 2.1-2.1 2.1-.9 0-1.5-.3-1.9-.9l1-.8c.2.4.5.6.9.6.5 0 .7-.2.7-.9v-5.2h1.4v5.1Zm2.3.5c.4.4 1.1.7 1.8.7.8 0 1.3-.3 1.3-.8s-.4-.7-1.4-1c-1.4-.4-2.2-1-2.2-2.2 0-1.2 1-2.1 2.6-2.1.9 0 1.6.2 2.2.7l-.7 1.1c-.4-.3-.9-.5-1.5-.5-.6 0-1 .3-1 .7s.4.6 1.4.9c1.5.4 2.2 1.1 2.2 2.2 0 1.4-1 2.2-2.8 2.2-1.1 0-2-.3-2.6-.9l.7-1Z"
+            fill="#1F2937"
           />
         </svg>
       );

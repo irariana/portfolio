@@ -74,7 +74,7 @@ export const PROJECTS: ProjectItem[] = [
     title: 'Démographie & Population en France',
     category: 'Data & BI',
     year: '2026',
-    bentoSize: 'full',
+    bentoSize: 'wide',
     summary:
       'Examen BI en 4h30 sous Microsoft Fabric et Power BI : audit qualité sur 193 928 lignes, schéma en étoile, pipeline ETL PySpark et analyse de 48 ans de démographie française (1975-2023).',
     previewVariant: 'analytics-flow',
@@ -86,6 +86,23 @@ export const PROJECTS: ProjectItem[] = [
       "Capture d'écran du tableau de bord Power BI Démographie France affichant l'évolution 1975-2023, la variation annuelle, la structure démographique et la pyramide des âges",
     coverFit: 'cover',
     coverBg: '#F4F7FC',
+  },
+  {
+    slug: 'recommandation-musicale-knn',
+    title: 'Recommandation Musicale (KNN)',
+    category: 'Prototype',
+    year: '2026',
+    bentoSize: 'standard',
+    summary:
+      'Moteur de recommandation musicale par similarité cosinus (Python, scikit-learn) sur 27 087 titres Spotify, pré-calculé en JSON pour une démo statique instantanée.',
+    previewVariant: 'analytics-flow',
+    accent: 'teal',
+    liveUrl: 'https://irariana.github.io/spotify_recommendations_knn/',
+    coverImage: `${import.meta.env.BASE_URL}assets/aistudio/image_fcfcc6bf.png`,
+    coverAlt:
+      "Capture d'écran de la démo Recommandation musicale (KNN) affichant les 5 morceaux similaires à Uptown Funk! avec leurs scores de similarité",
+    coverFit: 'contain',
+    coverBg: '#FFFFFF',
   },
 ];
 

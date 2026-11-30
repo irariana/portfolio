@@ -269,11 +269,11 @@ export function buildCvPdfDoc(data: CvData, photoDataUrl: string | null): jsPDF 
 
   doc.setProperties({
     title: atsText(`CV - ${data.fullName} - ${data.headline}`),
-    subject:
-      'Curriculum Vitae - Developpeur Data & BI - Recherche de stage (10 a 12 semaines des avril 2027)',
+    subject: atsText(`Curriculum Vitae - ${data.headline}`),
     author: atsText(data.fullName),
-    keywords:
-      'Data Engineering, Business Intelligence, Python, SQL, R, TypeScript, React, Node.js, Microsoft Fabric, Power BI, PySpark, DAX, BUT Sciences des Donnees',
+    keywords: atsText(
+      `${data.domains.join(', ')}, Python, PySpark, SQL, Microsoft Fabric, Power BI, ETL, Data Warehouse, BUT Sciences des Donnees`
+    ),
   });
 
   const MARGIN_X = 14;
@@ -531,8 +531,11 @@ export function buildCvPdfDoc(data: CvData, photoDataUrl: string | null): jsPDF 
   return doc;
 }
 
-export async function downloadCvPdf(data: CvData): Promise<void> {
+export async function downloadCvPdf(
+  data: CvData,
+  filename = 'CV_Irariana_RAKOTOVAO.pdf'
+): Promise<void> {
   const photoDataUrl = await loadCircularPhotoDataUrl(data.photoUrl);
   const doc = buildCvPdfDoc(data, photoDataUrl);
-  doc.save('CV_Irariana_RAKOTOVAO.pdf');
+  doc.save(filename);
 }

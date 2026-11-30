@@ -636,3 +636,130 @@ export const DEMOGRAPHIE_FRANCE_STUDY: DemographieFranceData = {
     },
   ],
 };
+
+/* ============================================================================
+ * 6. RECOMMANDATION MUSICALE (KNN)
+ * ========================================================================== */
+
+export interface SpotifyKnnData extends StructuredCaseStudy {
+  knnSteps: Array<{
+    index: string;
+    label: string;
+    detail: string;
+  }>;
+}
+
+export const SPOTIFY_KNN_STUDY: SpotifyKnnData = {
+  metaTag: 'Article Data Science & Démo',
+  year: '2026',
+  hook: 'Prototype de recommandation musicale basé sur les données audio : nettoyage de `32 503` titres `Spotify`, modèle `KNN` (`scikit-learn`, distance cosinus) et démo statique en `JSON` sur `GitHub Pages`.',
+  stack: [
+    { icon: 'python', label: 'Python' },
+    { icon: 'pandas', label: 'Pandas' },
+    { icon: 'scikitlearn', label: 'scikit-learn' },
+    { icon: 'javascript', label: 'Vanilla JS' },
+    { icon: 'htmlcss', label: 'HTML / CSS' },
+    { icon: 'github', label: 'GitHub Pages' },
+  ],
+  visual: {
+    src: ASSET('assets/aistudio/image_fcfcc6bf.png'),
+    alt: "Capture d'écran de l'application Recommandation musicale (KNN) affichant le Top 5 des morceaux similaires à Uptown Funk! avec leurs pourcentages de similarité",
+    caption:
+      'Interface web statique (HTML/CSS/Vanilla JS) : recherche sur Uptown Funk! et restitution instantanée du Top 5 calculé par NearestNeighbors(metric="cosine").',
+    fit: 'contain',
+    bgColor: '#FFFFFF',
+    lightboxBg: 'white',
+  },
+  overview: {
+    sections: [
+      {
+        title: 'Du concept au modèle sur données réelles',
+        body: 'Conçu pour illustrer un article LinkedIn sur la Data Science, ce prototype met en pratique le filtrage par contenu sur `27 087` titres nettoyés (`Billboard Hot 100 & Spotify`). Chaque morceau est représenté par `9` variables audio normalisées (`StandardScaler`), puis comparé par `KNN` avec similarité cosinus pour extraire un `Top 5`.',
+      },
+      {
+        title: 'Pré-calcul Python et démo sans serveur',
+        body: 'Pour garantir un chargement instantané sans backend, les `5` plus proches voisins de chaque titre sont pré-calculés en `Python` et exportés dans un fichier `tracks_knn.json`. Une interface légère en `Vanilla JS` charge ce JSON côté client, trie la recherche par popularité et affiche les scores en direct sur `GitHub Pages`.',
+      },
+    ],
+  },
+  method: {
+    sections: [
+      {
+        title: 'Audit et nettoyage',
+        body: 'Filtrage du CSV brut (`32 503` lignes) : retrait des titres sans données audio, des colonnes synthétiques biaisées, des doublons et des anomalies pour conserver `27 087` titres uniques.',
+      },
+      {
+        title: 'Normalisation et KNN cosinus',
+        body: 'Standardisation des `9` variables audio (`danceability`, `energy`, `valence`, `tempo`, `loudness`...) via `StandardScaler`, puis calcul des `6` voisins par `NearestNeighbors(metric="cosine")` (hors titre source) converti en pourcentage de similarité.',
+      },
+      {
+        title: 'Interface web statique',
+        body: 'Export des recommandations pré-calculées en `JSON` pour alimenter une petite interface simple (`HTML`, `CSS`, `JavaScript`) permettant de rechercher un morceau et d’interagir directement avec le modèle.',
+      },
+    ],
+  },
+  knnSteps: [
+    {
+      index: '01',
+      label: 'Profil audio chiffré',
+      detail:
+        'Chaque chanson est décrite par 9 mesures audio (tempo, énergie, positivité, aspect dansant, acoustique, volume...).',
+    },
+    {
+      index: '02',
+      label: 'Mise à la même échelle',
+      detail:
+        'Toutes les variables sont normalisées pour qu’un tempo en BPM ou un volume en dB n’écrase pas les critères compris entre 0 et 1.',
+    },
+    {
+      index: '03',
+      label: 'Similarité cosinus',
+      detail:
+        'L’algorithme compare l’orientation des profils audio : plus deux morceaux partagent la même signature globale, plus leur pourcentage de similarité est proche de 100 %.',
+    },
+    {
+      index: '04',
+      label: 'Choix des K voisins (Top 5)',
+      detail:
+        'Pour une chanson choisie, le modèle retourne directement les 5 titres qui lui sont les plus similaires.',
+    },
+  ],
+  takeaway: {
+    summary:
+      'Ce projet m’a surtout appris à appliquer des concepts mathématiques sur des données réelles pour faire un premier pas concret dans le Machine Learning.',
+    points: [
+      {
+        kind: 'acquis',
+        label: 'Acquis 01',
+        text: 'Utiliser le filtrage par contenu pour approcher la réalité et générer des recommandations à partir de mesures audio chiffrées.',
+      },
+      {
+        kind: 'acquis',
+        label: 'Acquis 02',
+        text: 'Découvrir et mettre en pratique la similarité cosinus et l’algorithme `KNN` avec `scikit-learn`, une première approche qui m’a vraiment donné envie d’approfondir le Machine Learning.',
+      },
+      {
+        kind: 'limite',
+        label: 'Limite',
+        text: 'Deux morceaux peuvent partager un profil mathématique proche tout en venant d’univers musicaux différents, car le modèle ne tient pas compte des habitudes d’écoute.',
+      },
+    ],
+  },
+  links: [
+    {
+      label: 'Tester la démo interactive',
+      href: 'https://irariana.github.io/spotify_recommendations_knn/',
+      description:
+        'Application web statique sur `GitHub Pages` : recherche instantanée parmi `27 087` titres et affichage du `Top 5` par similarité cosinus.',
+      primary: true,
+      icon: 'external',
+    },
+    {
+      label: 'Voir le dépôt GitHub',
+      href: 'https://github.com/irariana/spotify_recommendations_knn',
+      description:
+        'Notebook `Python` d’audit, entraînement `scikit-learn`, export `tracks_knn.json` et interface `Vanilla JS` (`index.html`, `script.js`).',
+      icon: 'github',
+    },
+  ],
+};

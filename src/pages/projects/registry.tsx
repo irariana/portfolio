@@ -5,6 +5,7 @@ import { AnalyseCryptoPage } from './AnalyseCryptoPage';
 import { DemographieFrancePage } from './DemographieFrancePage';
 import { MeteoStreamingPage } from './MeteoStreamingPage';
 import { SportShieldPage } from './SportShieldPage';
+import { SpotifyKnnPage } from './SpotifyKnnPage';
 
 export interface CustomProjectPageProps {
   project: ProjectItem;
@@ -25,4 +26,5 @@ export const CUSTOM_PROJECT_PAGES: Record<
   sportshield: SportShieldPage,
   'analyse-crypto-temps-reel': AnalyseCryptoPage,
   'demographie-population-france': DemographieFrancePage,
+  'recommandation-musicale-knn': SpotifyKnnPage,
 };

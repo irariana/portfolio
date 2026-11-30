@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowLeft, Download } from 'lucide-react';
-import { CV_DATA } from '../data/cvData';
+import { CV_VARIANTS, type CvVariantId } from '../data/cvData';
 import type { NavigateFn } from '../types';
 import { downloadCvPdf } from '../utils/generateCvPdf';
 import { soundEngine } from '../utils/sound';
@@ -9,15 +9,21 @@ interface CvViewProps {
   onNavigate: NavigateFn;
 }
 
+const VARIANT_ORDER: CvVariantId[] = ['data-engineering', 'data-bi'];
+
 export function CvView({ onNavigate }: CvViewProps) {
+  const [variant, setVariant] = useState<CvVariantId>('data-engineering');
   const [downloading, setDownloading] = useState(false);
+
+  const activeVariant = CV_VARIANTS[variant];
+  const cvData = activeVariant.data;
 
   const handleDownloadPdf = async () => {
     if (downloading) return;
     soundEngine.playClick();
     setDownloading(true);
     try {
-      await downloadCvPdf(CV_DATA);
+      await downloadCvPdf(cvData, activeVariant.filename);
     } finally {
       setDownloading(false);
     }
@@ -40,30 +46,64 @@ export function CvView({ onNavigate }: CvViewProps) {
           Retour au bureau
         </button>
 
-        <button
-          type="button"
-          disabled={downloading}
-          onMouseEnter={() => soundEngine.playHover('ui')}
-          onClick={handleDownloadPdf}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--ink-primary)] px-3.5 py-1.5 text-xs font-medium text-[var(--bg-canvas)] transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 cursor-pointer whitespace-nowrap"
-        >
-          <Download className="h-3.5 w-3.5" />
-          {downloading ? 'Téléchargement...' : 'Télécharger en PDF'}
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div
+            role="tablist"
+            aria-label="Version du CV"
+            className="inline-flex items-center rounded-lg border border-[var(--border-soft)] bg-[var(--bg-canvas)] p-0.5"
+          >
+            {VARIANT_ORDER.map((id) => {
+              const selected = id === variant;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onMouseEnter={() => soundEngine.playHover('ui')}
+                  onClick={() => {
+                    if (id !== variant) {
+                      soundEngine.playClick();
+                      setVariant(id);
+                    }
+                  }}
+                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                    selected
+                      ? 'bg-[var(--ink-primary)] text-[var(--bg-canvas)]'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                  }`}
+                >
+                  {CV_VARIANTS[id].label}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            disabled={downloading}
+            onMouseEnter={() => soundEngine.playHover('ui')}
+            onClick={handleDownloadPdf}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--ink-primary)] px-3.5 py-1.5 text-xs font-medium text-[var(--bg-canvas)] transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 cursor-pointer whitespace-nowrap"
+          >
+            <Download className="h-3.5 w-3.5" />
+            {downloading ? 'Téléchargement...' : 'Télécharger en PDF'}
+          </button>
+        </div>
       </div>
 
       {/* Pure White A4 Single-Column ATS Resume Sheet */}
       <div className="mx-auto w-full max-w-[210mm] overflow-x-auto print:m-0 print:max-w-none print:overflow-visible">
         <article
-          aria-label="CV A4 d'Irariana Rakotovao"
+          aria-label={`CV A4 ${activeVariant.label} d'Irariana Rakotovao`}
           className="cv-a4-sheet mx-auto bg-white text-[#111827] shadow-[0_18px_48px_-18px_rgba(0,0,0,0.28)] ring-1 ring-black/8 print:shadow-none print:ring-0"
         >
           {/* 1. HEADER */}
           <header className="flex items-start gap-[5.5mm]">
             <div className="shrink-0 pt-[0.5mm]">
               <img
-                src={CV_DATA.photoUrl}
-                alt={`Photo de ${CV_DATA.fullName}`}
+                src={cvData.photoUrl}
+                alt={`Photo de ${cvData.fullName}`}
                 referrerPolicy="no-referrer"
                 className="h-[24mm] w-[24mm] rounded-full object-cover object-top"
               />
@@ -71,63 +111,63 @@ export function CvView({ onNavigate }: CvViewProps) {
 
             <div className="min-w-0 flex-1">
               <h1 className="m-0 text-[16.5pt] font-bold leading-[1.12] tracking-[-0.015em] text-[#111827]">
-                {CV_DATA.fullName}
+                {cvData.fullName}
               </h1>
 
               <p className="mt-[1.1mm] text-[9pt] font-semibold leading-[1.3] text-[#0B6FA4]">
-                {CV_DATA.headline}
+                {cvData.headline}
                 <span className="font-medium text-[#0B6FA4]">
                   {' '}
-                  • {CV_DATA.domains.join(' • ')}
+                  • {cvData.domains.join(' • ')}
                 </span>
               </p>
 
               {/* Single-line clickable contact bar (ATS plain text, no icon replacements) */}
               <p className="mt-[1.2mm] text-[8.1pt] leading-[1.35] text-[#1F2937]">
                 <a
-                  href={CV_DATA.phoneHref}
+                  href={cvData.phoneHref}
                   className="text-[#1F2937] no-underline hover:underline"
                 >
-                  {CV_DATA.phone}
+                  {cvData.phone}
                 </a>
                 <span className="mx-[1.4mm] text-[#9CA3AF]">|</span>
                 <a
-                  href={`mailto:${CV_DATA.email}`}
+                  href={`mailto:${cvData.email}`}
                   className="text-[#0B6FA4] underline decoration-[#0B6FA4]/45 underline-offset-2"
                 >
-                  {CV_DATA.email}
+                  {cvData.email}
                 </a>
                 <span className="mx-[1.4mm] text-[#9CA3AF]">|</span>
                 <a
-                  href={CV_DATA.portfolioHref}
+                  href={cvData.portfolioHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[#0B6FA4] underline decoration-[#0B6FA4]/45 underline-offset-2"
                 >
-                  {CV_DATA.portfolioLabel}
+                  {cvData.portfolioLabel}
                 </a>
                 <span className="mx-[1.4mm] text-[#9CA3AF]">|</span>
                 <a
-                  href={CV_DATA.linkedinHref}
+                  href={cvData.linkedinHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[#0B6FA4] underline decoration-[#0B6FA4]/45 underline-offset-2"
                 >
-                  {CV_DATA.linkedinLabel}
+                  {cvData.linkedinLabel}
                 </a>
                 <span className="mx-[1.4mm] text-[#9CA3AF]">|</span>
                 <a
-                  href={CV_DATA.githubHref}
+                  href={cvData.githubHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[#0B6FA4] underline decoration-[#0B6FA4]/45 underline-offset-2"
                 >
-                  {CV_DATA.githubLabel}
+                  {cvData.githubLabel}
                 </a>
               </p>
 
               <p className="mt-[1.8mm] text-[8.45pt] leading-[1.36] text-[#1F2937]">
-                {CV_DATA.summary}
+                {cvData.summary}
               </p>
             </div>
           </header>
@@ -136,7 +176,7 @@ export function CvView({ onNavigate }: CvViewProps) {
           <section className="cv-section mt-[3.8mm]">
             <h2 className="cv-section-title">COMPÉTENCES</h2>
             <ul className="mt-[1.5mm] list-disc space-y-[0.95mm] pl-[4.2mm] text-[8.35pt] leading-[1.33] text-[#1F2937] marker:text-[#111827]">
-              {CV_DATA.skills.map((group) => (
+              {cvData.skills.map((group) => (
                 <li key={group.label}>
                   <strong className="font-semibold text-[#111827]">
                     {group.label} :
@@ -151,7 +191,7 @@ export function CvView({ onNavigate }: CvViewProps) {
           <section className="cv-section mt-[3.6mm]">
             <h2 className="cv-section-title">PROJETS</h2>
             <div className="mt-[1.7mm] space-y-[2.4mm]">
-              {CV_DATA.projects.map((project) => (
+              {cvData.projects.map((project) => (
                 <div key={project.slug} className="cv-entry">
                   <h3 className="m-0 text-[8.55pt] font-bold leading-[1.28] tracking-[0.01em] text-[#111827]">
                     <a
@@ -196,7 +236,7 @@ export function CvView({ onNavigate }: CvViewProps) {
           <section className="cv-section mt-[3.6mm]">
             <h2 className="cv-section-title">FORMATION</h2>
             <div className="mt-[1.7mm] space-y-[2mm]">
-              {CV_DATA.education.map((edu) => (
+              {cvData.education.map((edu) => (
                 <div key={edu.degree} className="cv-entry">
                   <p className="m-0 text-[8.55pt] leading-[1.3] text-[#1F2937]">
                     <strong className="font-bold text-[#111827]">
@@ -218,7 +258,7 @@ export function CvView({ onNavigate }: CvViewProps) {
           <section className="cv-section mt-[3.6mm]">
             <h2 className="cv-section-title">EXPÉRIENCES</h2>
             <div className="mt-[1.7mm] space-y-[2mm]">
-              {CV_DATA.experiences.map((exp) => (
+              {cvData.experiences.map((exp) => (
                 <div key={exp.role} className="cv-entry">
                   <p className="m-0 text-[8.55pt] leading-[1.3] text-[#1F2937]">
                     <strong className="font-bold text-[#111827]">
@@ -246,13 +286,13 @@ export function CvView({ onNavigate }: CvViewProps) {
                 <strong className="font-semibold text-[#111827]">
                   Distinctions :
                 </strong>{' '}
-                {CV_DATA.distinctions}
+                {cvData.distinctions}
               </li>
               <li>
                 <strong className="font-semibold text-[#111827]">
                   Centres d’intérêt :
                 </strong>{' '}
-                {CV_DATA.interests}
+                {cvData.interests}
               </li>
             </ul>
           </section>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Recommandation Musicale (KNN)</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 0 20px;
+      color: #222;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    #suggestions-list li {
+      padding: 8px;
+      border-bottom: 1px solid #eee;
+      cursor: pointer;
+    }
+    #suggestions-list li:hover {
+      background: #f0f0f0;
+    }
+    #recommendations-list li {
+      padding: 10px;
+      margin-bottom: 8px;
+      background: #f7f7f7;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Recommandation musicale (KNN)</h1>
+  <p>Tape le nom d'une chanson ou d'un artiste :</p>
+
+  <input type="text" id="search-input" placeholder="Ex : Blinding Lights">
+  <ul id="suggestions-list"></ul>
+
+  <h2 id="selected-track-title"></h2>
+  <ul id="recommendations-list"></ul>
+
+  <script src="script.js"></script>
+</body>
+</html>
